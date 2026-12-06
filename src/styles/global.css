@@ -1,15 +1,57 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/source-serif-4';
+@import '@fontsource-variable/inter';
+
+@theme {
+  --font-sans:
+    'Inter Variable', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+  --font-serif:
+    'Source Serif 4 Variable', ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
+
+  --color-clay-50: #fcf6f3;
+  --color-clay-100: #f8e9e1;
+  --color-clay-200: #f0d0c0;
+  --color-clay-300: #e5ae95;
+  --color-clay-400: #d78463;
+  --color-clay-500: #c86841;
+  --color-clay-600: #b4532a;
+  --color-clay-700: #954322;
+  --color-clay-800: #7a3820;
+  --color-clay-900: #64301d;
+  --color-clay-950: #38170c;
+}
 
 @layer base {
   html {
-    color-scheme: light;
+    color-scheme: light dark;
+    /* Keeps focused and anchored elements clear of the sticky header. */
+    scroll-padding-top: 5rem;
   }
 
   body {
-    @apply bg-stone-50 text-stone-900 antialiased;
+    @apply bg-stone-50 font-sans text-stone-900 antialiased dark:bg-stone-950 dark:text-stone-100;
   }
 
   a {
     @apply underline-offset-2;
+  }
+
+  ::selection {
+    @apply bg-clay-200 text-clay-950 dark:bg-clay-800 dark:text-clay-50;
+  }
+
+  input[type='search']::-webkit-search-cancel-button {
+    appearance: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
   }
 }

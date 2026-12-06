@@ -2,28 +2,49 @@
 import EventExplorer from '@/components/EventExplorer';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getDataset } from '@/lib/data/load';
+import { computeHeroStats, describeOpenCalls, describeUpcomingEvents } from '@/lib/data/stats';
 import { subfieldNameMap, toEventSummary } from '@/lib/data/summary';
 
 const { events, disciplines } = await getDataset();
 const explorerDisciplines = disciplines.map(({ id, name, subfields }) => ({ id, name, subfields }));
+const builtAt = Date.now();
+const stats = computeHeroStats(events, builtAt);
 ---
 
 <BaseLayout>
-  <section class="mb-8 max-w-3xl">
-    <h1 class="font-serif text-3xl font-semibold tracking-tight sm:text-4xl">
+  <div class="mb-10 max-w-3xl sm:mb-12">
+    <h1 class="font-serif text-3xl leading-tight font-semibold tracking-tight text-balance text-stone-950 sm:text-5xl sm:leading-[1.1] dark:text-white">
       Sociology conferences and calls for papers
     </h1>
-    <p class="mt-3 text-stone-600">
-      Upcoming meetings, workshops, and submission deadlines, sorted by what closes next. Hover a
-      deadline to see it in your local time.
+    <p class="mt-4 max-w-2xl text-lg text-pretty text-stone-600 dark:text-stone-400">
+      Upcoming meetings, workshops, and submission deadlines, sorted by what closes next.
     </p>
-  </section>
+    <p class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-stone-700 dark:text-stone-300">
+      <span class="inline-flex items-start gap-2">
+        <span
+          aria-hidden="true"
+          class:list={[
+            'mt-1.5 size-2 shrink-0 rounded-full',
+            stats.openCalls > 0 ? 'bg-clay-600 dark:bg-clay-400' : 'bg-stone-400',
+          ]}
+        ></span>
+        {describeOpenCalls(stats, builtAt)}
+      </span>
+      <span class="inline-flex items-start gap-2">
+        <span
+          aria-hidden="true"
+          class="mt-1.5 size-2 shrink-0 rounded-full bg-stone-400 dark:bg-stone-500"
+        ></span>
+        {describeUpcomingEvents(stats)}
+      </span>
+    </p>
+  </div>
 
   <EventExplorer
     client:load
     events={events.map(toEventSummary)}
     disciplines={explorerDisciplines}
     subfieldNames={subfieldNameMap(disciplines)}
-    builtAt={Date.now()}
+    builtAt={builtAt}
   />
 </BaseLayout>

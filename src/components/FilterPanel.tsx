@@ -1,7 +1,10 @@
+import { ChevronDown } from 'lucide-react';
+import { useId } from 'react';
 import type { EventFilters, StatusFilter } from '@/lib/filter/facets';
 import { STATUS_FILTER_LABELS, STATUS_FILTERS } from '@/lib/filter/facets';
 import type { EventFormat, EventType, Region } from '@/lib/schema/enums';
 import { EVENT_FORMAT_LABELS, EVENT_TYPE_LABELS, REGION_LABELS } from '@/lib/schema/enums';
+import { checkbox, cx, field, segmented } from '@/lib/ui/styles';
 
 export interface FilterOptions {
   disciplines: { id: string; name: string }[];
@@ -16,6 +19,9 @@ interface Props {
   options: FilterOptions;
   onChange: (patch: Partial<EventFilters>) => void;
 }
+
+const legendClass =
+  'mb-2.5 text-xs font-semibold tracking-wide text-stone-600 uppercase dark:text-stone-400';
 
 const toggle = <T,>(list: readonly T[], value: T): T[] =>
   list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
@@ -34,13 +40,16 @@ function CheckboxGroup<T extends string>({
   if (options.length < 2) return null;
   return (
     <fieldset>
-      <legend className="mb-2 text-sm font-semibold text-stone-800">{legend}</legend>
-      <div className="flex flex-col gap-1.5">
+      <legend className={legendClass}>{legend}</legend>
+      <div className="flex flex-col gap-0.5">
         {options.map((option) => (
-          <label key={option.value} className="flex items-center gap-2 text-sm text-stone-700">
+          <label
+            key={option.value}
+            className="flex cursor-pointer items-start gap-2.5 rounded-md py-1 text-sm text-stone-700 transition-colors duration-150 hover:text-stone-950 dark:text-stone-300 dark:hover:text-white"
+          >
             <input
               type="checkbox"
-              className="size-4 accent-stone-800"
+              className={cx(checkbox, 'mt-0.5')}
               checked={selected.includes(option.value)}
               onChange={() => onToggle(option.value)}
             />
@@ -53,49 +62,56 @@ function CheckboxGroup<T extends string>({
 }
 
 export default function FilterPanel({ filters, options, onChange }: Props) {
+  const statusName = useId();
+  const disciplineId = useId();
+  const status = segmented();
+
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-7">
       <fieldset>
-        <legend className="mb-2 text-sm font-semibold text-stone-800">Show</legend>
-        <div className="grid grid-cols-2 gap-1.5">
-          {STATUS_FILTERS.map((status: StatusFilter) => (
-            <label
-              key={status}
-              className={`cursor-pointer rounded-md border px-2.5 py-1.5 text-center text-sm ${
-                filters.status === status
-                  ? 'border-stone-800 bg-stone-800 text-white'
-                  : 'border-stone-300 bg-white text-stone-700 hover:border-stone-500'
-              }`}
-            >
+        <legend className={legendClass}>Show</legend>
+        <div className={status.group}>
+          {STATUS_FILTERS.map((value: StatusFilter) => (
+            <label key={value} className={status.option}>
               <input
                 type="radio"
-                name="status"
-                className="sr-only"
-                checked={filters.status === status}
-                onChange={() => onChange({ status })}
+                name={statusName}
+                value={value}
+                className={status.input}
+                checked={filters.status === value}
+                onChange={() => onChange({ status: value })}
               />
-              {STATUS_FILTER_LABELS[status]}
+              {STATUS_FILTER_LABELS[value]}
             </label>
           ))}
         </div>
       </fieldset>
 
       {options.disciplines.length > 1 && (
-        <label className="flex flex-col gap-2 text-sm font-semibold text-stone-800">
-          Discipline
-          <select
-            className="rounded-md border border-stone-300 bg-white px-2 py-1.5 font-normal"
-            value={filters.discipline ?? ''}
-            onChange={(e) => onChange({ discipline: e.target.value || null, subfields: [] })}
-          >
-            <option value="">All disciplines</option>
-            {options.disciplines.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div>
+          <label htmlFor={disciplineId} className={cx(legendClass, 'block')}>
+            Discipline
+          </label>
+          <div className="relative">
+            <select
+              id={disciplineId}
+              className={cx(field, 'h-9 w-full appearance-none pr-8 pl-3 text-sm')}
+              value={filters.discipline ?? ''}
+              onChange={(e) => onChange({ discipline: e.target.value || null, subfields: [] })}
+            >
+              <option value="">All disciplines</option>
+              {options.disciplines.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.name}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2 text-stone-500"
+            />
+          </div>
+        </div>
       )}
 
       <CheckboxGroup

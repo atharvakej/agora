@@ -1,14 +1,16 @@
 ---
-import LiveDeadline from '@/components/LiveDeadline';
+import { ArrowLeft, BadgeCheck, ExternalLink, Flag, Sparkles } from 'lucide-react';
+import EventMeta from '@/components/EventMeta';
+import KeyDates from '@/components/KeyDates';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getDataset } from '@/lib/data/load';
 import { formatLocation } from '@/lib/location';
 import { withBase } from '@/lib/paths';
-import { EVENT_FORMAT_LABELS, EVENT_TYPE_LABELS, REGION_LABELS } from '@/lib/schema/enums';
+import { EVENT_TYPE_LABELS, REGION_LABELS } from '@/lib/schema/enums';
 import type { AgoraEvent, Discipline } from '@/lib/schema';
 import { reportIssueUrl } from '@/lib/site';
 import { formatDateRange, formatIsoDate } from '@/lib/time/format';
-import { describeTimeZone } from '@/lib/time/zones';
+import { button, card, cx, focusRing, kicker, subtleLink } from '@/lib/ui/styles';
 
 export async function getStaticPaths() {
   const { events, disciplines } = await getDataset();
@@ -26,22 +28,15 @@ const subfieldNames = event.subfields
   .map((id) => discipline?.subfields.find((s) => s.id === id)?.name)
   .filter((name): name is string => Boolean(name));
 
-const deadlineZone = event.cfp ? describeTimeZone(event.cfp.timezone) : '';
-const timeline = [
-  event.cfp?.abstractDeadline && {
-    label: 'Abstract deadline',
-    value: `${formatIsoDate(event.cfp.abstractDeadline)} (${deadlineZone})`,
+const keyDatesInput = {
+  dates: event.dates,
+  cfp: event.cfp && {
+    abstractDeadline: event.cfp.abstractDeadline,
+    paperDeadline: event.cfp.paperDeadline,
+    notification: event.cfp.notification,
+    timezone: event.cfp.timezone,
   },
-  event.cfp?.paperDeadline && {
-    label: 'Paper deadline',
-    value: `${formatIsoDate(event.cfp.paperDeadline)} (${deadlineZone})`,
-  },
-  event.cfp?.notification && {
-    label: 'Notification',
-    value: formatIsoDate(event.cfp.notification),
-  },
-  { label: 'Event', value: formatDateRange(event.dates.start, event.dates.end) },
-].filter((row): row is { label: string; value: string } => Boolean(row));
+};
 
 const attendanceMode = {
   'in-person': 'OfflineEventAttendanceMode',
@@ -76,113 +71,135 @@ const jsonLd = {
 const jsonLdHtml = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
 const description =
   event.summary ?? `${event.title}, ${formatDateRange(event.dates.start, event.dates.end)}.`;
+
+const verified = event.provenance.status === 'verified';
+const sectionHeading = 'font-serif text-xl font-semibold text-stone-950 dark:text-white';
+const detailTerm = 'text-xs font-medium text-stone-600 dark:text-stone-400';
+const detailValue = 'mt-0.5 text-stone-900 dark:text-stone-100';
 ---
 
 <BaseLayout title={event.shortName ?? event.title} description={description}>
   <script slot="head" type="application/ld+json" is:inline set:html={jsonLdHtml} />
-  <p class="text-sm">
-    <a href={withBase('')} class="text-stone-600 hover:underline">
-      All events
-    </a>
-  </p>
+  <a
+    href={withBase('')}
+    class={cx(
+      'inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-stone-600 transition-colors duration-150 hover:text-clay-700 dark:text-stone-400 dark:hover:text-clay-300',
+      focusRing,
+    )}
+  >
+    <ArrowLeft aria-hidden="true" className="size-4" />
+    All events
+  </a>
 
-  <article class="mt-4 grid gap-8 lg:grid-cols-[1fr_20rem]">
+  <article class="mt-6 grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-12">
     <div class="min-w-0">
-      <p class="text-xs font-medium tracking-wide text-stone-500 uppercase">
+      <p class={kicker}>
         {EVENT_TYPE_LABELS[event.eventType]} · {event.organizer}
       </p>
-      <h1 class="mt-1 font-serif text-3xl leading-tight font-semibold tracking-tight">
+      <h1 class="mt-2 font-serif text-3xl leading-tight font-semibold tracking-tight text-balance text-stone-950 sm:text-4xl dark:text-white">
         {event.title}
       </h1>
-      <p class="mt-3 text-stone-700">
-        {formatDateRange(event.dates.start, event.dates.end)} · {formatLocation(event.location)} ·{' '}
-        {EVENT_FORMAT_LABELS[event.format]}
-      </p>
+      <EventMeta
+        className="mt-4 text-base"
+        dates={event.dates}
+        location={event.location}
+        format={event.format}
+      />
 
-      <div class="mt-4">
-        <LiveDeadline
-          client:load
-          event={{ dates: event.dates, cfp: event.cfp }}
-          builtAt={Date.now()}
-        />
-      </div>
-
-      {event.summary && (
-        <p class="mt-6 max-w-prose leading-relaxed text-stone-800">{event.summary}</p>
-      )}
-
-      <div class="mt-6 flex flex-wrap gap-3">
-        <a
-          href={event.websiteUrl}
-          rel="noopener"
-          class="rounded-md bg-stone-900 px-4 py-2 text-sm font-medium text-white no-underline hover:bg-stone-700"
-        >
+      <div class="mt-6 flex flex-wrap items-center gap-2">
+        <a href={event.websiteUrl} rel="noopener" class={button({ variant: 'primary' })}>
           Official website
+          <ExternalLink aria-hidden="true" className="size-4" />
         </a>
         {event.cfp?.url && (
-          <a
-            href={event.cfp.url}
-            rel="noopener"
-            class="rounded-md border border-stone-300 bg-white px-4 py-2 text-sm font-medium no-underline hover:border-stone-500"
-          >
+          <a href={event.cfp.url} rel="noopener" class={button({ variant: 'secondary' })}>
             Call for papers
+            <ExternalLink aria-hidden="true" className="size-4" />
           </a>
         )}
       </div>
-    </div>
 
-    <aside class="flex flex-col gap-6">
-      <section class="rounded-lg border border-stone-200 bg-white p-5">
-        <h2 class="text-sm font-semibold text-stone-800">Key dates</h2>
-        <dl class="mt-3 flex flex-col gap-3 text-sm">
-          {timeline.map((row) => (
-            <div>
-              <dt class="text-stone-500">{row.label}</dt>
-              <dd class="text-stone-900">{row.value}</dd>
-            </div>
-          ))}
-        </dl>
+      <section aria-labelledby="key-dates" class={cx(card(), 'mt-8 p-5 sm:p-6')}>
+        <h2 id="key-dates" class={sectionHeading}>
+          Key dates
+        </h2>
+        <div class="mt-5">
+          <KeyDates client:load event={keyDatesInput} builtAt={Date.now()} />
+        </div>
       </section>
 
-      <section class="rounded-lg border border-stone-200 bg-white p-5 text-sm">
-        <h2 class="font-semibold text-stone-800">Details</h2>
-        <dl class="mt-3 flex flex-col gap-3">
+      {event.summary && (
+        <section aria-labelledby="about" class="mt-10">
+          <h2 id="about" class={sectionHeading}>
+            About
+          </h2>
+          <p class="mt-3 max-w-prose text-[1.0625rem] leading-relaxed text-pretty text-stone-800 dark:text-stone-200">
+            {event.summary}
+          </p>
+        </section>
+      )}
+    </div>
+
+    <aside aria-labelledby="details" class="lg:sticky lg:top-20 lg:self-start">
+      <section class={cx(card(), 'p-5 text-sm')}>
+        <h2 id="details" class={sectionHeading}>
+          Details
+        </h2>
+        <dl class="mt-4 flex flex-col gap-4">
           <div>
-            <dt class="text-stone-500">Discipline</dt>
-            <dd>{discipline?.name ?? event.discipline}</dd>
+            <dt class={detailTerm}>Discipline</dt>
+            <dd class={detailValue}>{discipline?.name ?? event.discipline}</dd>
           </div>
           {subfieldNames.length > 0 && (
             <div>
-              <dt class="text-stone-500">Subfields</dt>
-              <dd>{subfieldNames.join(', ')}</dd>
+              <dt class={detailTerm}>Subfields</dt>
+              <dd class={detailValue}>{subfieldNames.join(', ')}</dd>
             </div>
           )}
           <div>
-            <dt class="text-stone-500">Region</dt>
-            <dd>{REGION_LABELS[event.location.region]}</dd>
+            <dt class={detailTerm}>Region</dt>
+            <dd class={detailValue}>{REGION_LABELS[event.location.region]}</dd>
           </div>
           <div>
-            <dt class="text-stone-500">Listing</dt>
-            <dd>
-              {event.provenance.status === 'verified'
-                ? 'Verified against the official source'
-                : 'Auto-discovered, not yet reviewed'}{' '}
-              on {formatIsoDate(event.provenance.lastVerifiedAt)}
-              {event.provenance.sourceUrl && (
-                <>
-                  {' '}
-                  (
-                  <a href={event.provenance.sourceUrl} rel="noopener" class="underline">
-                    source
-                  </a>
-                  )
-                </>
+            <dt class={detailTerm}>Listing</dt>
+            <dd class={cx(detailValue, 'flex gap-2')}>
+              {verified ? (
+                <BadgeCheck
+                  aria-hidden="true"
+                  className="mt-0.5 size-4 shrink-0 text-emerald-700 dark:text-emerald-400"
+                />
+              ) : (
+                <Sparkles
+                  aria-hidden="true"
+                  className="mt-0.5 size-4 shrink-0 text-violet-700 dark:text-violet-400"
+                />
               )}
+              <span>
+                {verified
+                  ? 'Verified against the official source'
+                  : 'Auto-discovered, not yet reviewed'}{' '}
+                on {formatIsoDate(event.provenance.lastVerifiedAt)}
+                {event.provenance.sourceUrl && (
+                  <>
+                    {' '}
+                    (
+                    <a href={event.provenance.sourceUrl} rel="noopener" class={subtleLink}>
+                      source
+                    </a>
+                    )
+                  </>
+                )}
+              </span>
             </dd>
           </div>
         </dl>
-        <p class="mt-4">
-          <a href={reportIssueUrl(event)} rel="noopener" class="text-stone-700 underline">
+        <p class="mt-5 border-t border-stone-200 pt-4 dark:border-stone-800">
+          <a
+            href={reportIssueUrl(event)}
+            rel="noopener"
+            class={cx(subtleLink, 'inline-flex items-center gap-1.5')}
+          >
+            <Flag aria-hidden="true" className="size-4" />
             Report a correction
           </a>
         </p>

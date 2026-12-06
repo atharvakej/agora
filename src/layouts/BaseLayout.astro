@@ -1,7 +1,12 @@
 ---
 import '@/styles/global.css';
+import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import serifLatin from '@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2?url';
+import GitHubMark from '@/components/icons/GitHubMark';
+import LogoMark from '@/components/icons/LogoMark';
 import { withBase } from '@/lib/paths';
-import { LICENSES, SITE, submitConferenceUrl } from '@/lib/site';
+import { LICENSES, SITE, reportIssueUrl, submitConferenceUrl } from '@/lib/site';
+import { button, container, cx, focusRing, subtleLink } from '@/lib/ui/styles';
 
 interface Props {
   title?: string;
@@ -11,18 +16,39 @@ interface Props {
 const { title, description = SITE.description } = Astro.props;
 const pageTitle = title ? `${title} | ${SITE.name}` : `${SITE.name}: ${SITE.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+
+const trimSlash = (path: string) => path.replace(/\/+$/, '');
+const currentPath = trimSlash(Astro.url.pathname);
+const navLinks = [
+  { href: withBase(''), label: 'Browse', hideBelowSm: true },
+  { href: withBase('submit/'), label: 'Submit', hideBelowSm: false },
+].map((item) => ({ ...item, current: trimSlash(item.href) === currentPath }));
+
+const navLink = cx(
+  'inline-flex h-9 items-center rounded-md px-2 text-sm font-medium text-stone-600 transition-colors duration-150 hover:bg-stone-200/70 hover:text-stone-900 aria-[current=page]:text-stone-950 sm:px-3 dark:text-stone-400 dark:hover:bg-stone-800 dark:hover:text-stone-100 dark:aria-[current=page]:text-white',
+  focusRing,
+);
+const footerHeading = 'text-sm font-semibold text-stone-900 dark:text-stone-100';
+const footerLink = cx(
+  'rounded-sm text-stone-700 underline-offset-2 transition-colors duration-150 hover:text-clay-700 hover:underline dark:text-stone-300 dark:hover:text-clay-300',
+  focusRing,
+);
 ---
 
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0c0a09" media="(prefers-color-scheme: dark)" />
     <meta name="generator" content={Astro.generator} />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={serifLatin} as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href={withBase('favicon.svg')} />
-    <link rel="icon" href={withBase('favicon.ico')} />
     <link rel="sitemap" href={withBase('sitemap-index.xml')} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE.name} />
@@ -32,54 +58,126 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <slot name="head" />
   </head>
   <body class="flex min-h-screen flex-col">
-    <header class="border-b border-stone-200 bg-white">
-      <nav class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4">
-        <a href={withBase('')} class="flex items-baseline gap-2 no-underline">
-          <span class="font-serif text-2xl font-semibold tracking-tight">{SITE.name}</span>
-          <span class="hidden text-sm text-stone-500 sm:inline">{SITE.tagline}</span>
+    <a
+      href="#main"
+      class={cx(
+        'sr-only rounded-lg bg-stone-900 text-sm font-medium text-white focus:not-sr-only focus:fixed focus:top-2.5 focus:left-3 focus:z-50 focus:px-4 focus:py-2 dark:bg-stone-100 dark:text-stone-900',
+        focusRing,
+      )}
+    >
+      Skip to content
+    </a>
+
+    <header class="sticky top-0 z-40 border-b border-stone-200/80 bg-stone-50/85 backdrop-blur-md dark:border-stone-800/80 dark:bg-stone-950/80">
+      <div class={cx(container, 'flex h-14 items-center justify-between gap-3')}>
+        <a
+          href={withBase('')}
+          class={cx(
+            'flex shrink-0 items-center gap-2 rounded-md text-stone-950 no-underline dark:text-white',
+            focusRing,
+          )}
+        >
+          <LogoMark aria-hidden="true" className="size-7 text-clay-600 dark:text-clay-400" />
+          <span class="font-serif text-xl font-semibold tracking-tight">{SITE.name}</span>
         </a>
-        <div class="flex items-center gap-4 text-sm">
-          <a href={withBase('')} class="hover:underline">
-            Browse
-          </a>
-          <a href={withBase('submit/')} class="hover:underline">
-            Submit
-          </a>
-          <a href={SITE.repoUrl} class="hover:underline" rel="noopener">
-            GitHub
-          </a>
-        </div>
-      </nav>
+        <nav aria-label="Main">
+          <ul class="flex items-center gap-0.5 sm:gap-1">
+            {navLinks.map((item) => (
+              <li class={item.hideBelowSm ? 'max-sm:hidden' : undefined}>
+                <a
+                  href={item.href}
+                  class={navLink}
+                  aria-current={item.current ? 'page' : undefined}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+            <li>
+              <a
+                href={SITE.repoUrl}
+                rel="noopener"
+                aria-label="Agora on GitHub"
+                class={button({ variant: 'ghost', size: 'icon' })}
+              >
+                <GitHubMark aria-hidden="true" className="size-5" />
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
     </header>
 
-    <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+    <main id="main" tabindex="-1" class={cx(container, 'flex-1 py-8 outline-none sm:py-10')}>
       <slot />
     </main>
 
-    <footer class="border-t border-stone-200 bg-white">
-      <div class="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-sm text-stone-500 sm:flex-row sm:justify-between">
-        <div class="flex flex-col gap-1">
-          <p>Dates change. Always confirm deadlines on the organizer's official website.</p>
-          <p>
-            Code:{' '}
-            <a href={LICENSES.code.url} class="underline" rel="noopener">
-              {LICENSES.code.name}
-            </a>
-            . Data:{' '}
-            <a href={LICENSES.data.url} class="underline" rel="license noopener">
-              {LICENSES.data.name}
-            </a>
-            .
+    <footer class="mt-12 border-t border-stone-200 bg-white/70 dark:border-stone-800 dark:bg-stone-900/40">
+      <div
+        class={cx(
+          container,
+          'grid gap-8 py-10 text-sm text-stone-600 sm:grid-cols-[2fr_1fr_1fr] dark:text-stone-400',
+        )}
+      >
+        <div>
+          <h2 class={cx(footerHeading, 'flex items-center gap-2')}>
+            <LogoMark aria-hidden="true" className="size-5 text-clay-600 dark:text-clay-400" />
+            <span class="font-serif text-base">{SITE.name}</span>
+          </h2>
+          <p class="mt-3 max-w-sm">
+            An open directory of academic conferences and calls for papers, starting with sociology.
+          </p>
+          <p class="mt-2 max-w-sm">
+            Dates change. Always confirm deadlines on the organizer's official website.
           </p>
         </div>
-        <p class="flex gap-4">
-          <a href={submitConferenceUrl()} class="hover:underline" rel="noopener">
-            Suggest a conference
-          </a>
-          <a href={withBase('events.json')} class="hover:underline">
-            Data (JSON)
-          </a>
-        </p>
+        <div>
+          <h2 class={footerHeading}>Data</h2>
+          <ul class="mt-3 flex flex-col gap-2">
+            <li>
+              <a href={withBase('events.json')} class={footerLink}>
+                All events (JSON)
+              </a>
+            </li>
+            <li>
+              Code:{' '}
+              <a href={LICENSES.code.url} class={subtleLink} rel="noopener">
+                {LICENSES.code.name}
+              </a>
+            </li>
+            <li>
+              Data:{' '}
+              <a href={LICENSES.data.url} class={subtleLink} rel="license noopener">
+                {LICENSES.data.name}
+              </a>
+            </li>
+          </ul>
+        </div>
+        <div>
+          <h2 class={footerHeading}>Contribute</h2>
+          <ul class="mt-3 flex flex-col gap-2">
+            <li>
+              <a href={submitConferenceUrl()} class={footerLink} rel="noopener">
+                Suggest a conference
+              </a>
+            </li>
+            <li>
+              <a href={reportIssueUrl()} class={footerLink} rel="noopener">
+                Report a problem
+              </a>
+            </li>
+            <li>
+              <a
+                href={SITE.repoUrl}
+                class={cx(footerLink, 'inline-flex items-center gap-1.5')}
+                rel="noopener"
+              >
+                <GitHubMark aria-hidden="true" className="size-3.5" />
+                GitHub
+              </a>
+            </li>
+          </ul>
+        </div>
       </div>
     </footer>
   </body>

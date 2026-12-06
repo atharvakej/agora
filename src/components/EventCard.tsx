@@ -1,10 +1,12 @@
+import { ArrowRight, ExternalLink } from 'lucide-react';
+import type { ReactNode } from 'react';
 import type { EventSummary } from '@/lib/data/summary';
-import { formatLocation } from '@/lib/location';
 import { eventPath } from '@/lib/paths';
-import { EVENT_FORMAT_LABELS, EVENT_TYPE_LABELS } from '@/lib/schema/enums';
+import { EVENT_TYPE_LABELS } from '@/lib/schema/enums';
 import type { EventTiming } from '@/lib/time/deadline';
-import { formatDateRange } from '@/lib/time/format';
-import DeadlineBadge from './DeadlineBadge';
+import { badge, card, cx, focusRing, kicker } from '@/lib/ui/styles';
+import DateTile from './DateTile';
+import EventMeta from './EventMeta';
 
 export type TimedEvent = EventSummary & { timing: EventTiming };
 
@@ -13,60 +15,78 @@ interface Props {
   subfieldNames: Record<string, string>;
   now: number;
   mounted: boolean;
+  /** Rendered in the card's reserved top-right slot (sized for a single icon button). */
+  cornerAction?: ReactNode;
 }
 
-export default function EventCard({ event, subfieldNames, now, mounted }: Props) {
+const actionLink = cx(
+  'inline-flex items-center gap-1 rounded-sm font-medium text-stone-700 underline-offset-4 transition-colors duration-150 hover:text-clay-700 hover:underline dark:text-stone-300 dark:hover:text-clay-300',
+  focusRing,
+);
+
+export default function EventCard({ event, subfieldNames, now, mounted, cornerAction }: Props) {
   const subfields = event.subfields
     .map((id) => subfieldNames[`${event.discipline}/${id}`])
     .filter((name): name is string => Boolean(name));
+  const name = event.shortName ?? event.title;
 
   return (
-    <article className="rounded-lg border border-stone-200 bg-white p-5 shadow-sm">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-xs font-medium tracking-wide text-stone-500 uppercase">
-            {event.shortName ?? EVENT_TYPE_LABELS[event.eventType]} · {event.organizer}
-          </p>
-          <h3 className="mt-1 font-serif text-lg leading-snug font-semibold">
-            <a href={eventPath(event.id)} className="hover:underline">
-              {event.title}
-            </a>
-          </h3>
+    <article className={cx(card(), 'flex flex-col overflow-hidden sm:flex-row sm:gap-5 sm:p-5')}>
+      <DateTile timing={event.timing} start={event.dates.start} now={now} mounted={mounted} />
+
+      <div className="min-w-0 flex-1 p-4 pt-3 sm:p-0">
+        <div className="flex items-start gap-3">
+          <div className="min-w-0 flex-1">
+            <p className={kicker}>
+              {event.shortName ?? EVENT_TYPE_LABELS[event.eventType]} · {event.organizer}
+            </p>
+            <h3 className="mt-1 font-serif text-lg leading-snug font-semibold text-pretty sm:text-xl">
+              <a
+                href={eventPath(event.id)}
+                className={cx(
+                  'rounded-sm text-stone-900 underline decoration-transparent underline-offset-4 transition-colors duration-150 hover:text-clay-700 hover:decoration-current dark:text-stone-50 dark:hover:text-clay-300',
+                  focusRing,
+                )}
+              >
+                {event.title}
+              </a>
+            </h3>
+          </div>
+          <div className="-mt-1 -mr-1 size-9 shrink-0">{cornerAction}</div>
         </div>
-        <DeadlineBadge timing={event.timing} now={now} mounted={mounted} />
-      </div>
 
-      <p className="mt-3 text-sm text-stone-700">
-        {formatDateRange(event.dates.start, event.dates.end)} · {formatLocation(event.location)} ·{' '}
-        {EVENT_FORMAT_LABELS[event.format]}
-        {event.timing.phase === 'ongoing' && (
-          <span className="ml-2 rounded bg-sky-100 px-1.5 py-0.5 text-xs text-sky-900">
-            Happening now
-          </span>
+        <EventMeta
+          className="mt-3 text-sm"
+          dates={event.dates}
+          location={event.location}
+          format={event.format}
+        />
+
+        {(subfields.length > 0 || !event.verified) && (
+          <ul className="mt-3 flex flex-wrap gap-1.5">
+            {subfields.map((subfield) => (
+              <li key={subfield} className={badge('neutral')}>
+                {subfield}
+              </li>
+            ))}
+            {!event.verified && <li className={badge('notice')}>Auto-discovered</li>}
+          </ul>
         )}
-      </p>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-        <ul className="flex flex-wrap gap-1.5">
-          {subfields.map((name) => (
-            <li key={name} className="rounded-full bg-stone-100 px-2 py-0.5 text-xs text-stone-700">
-              {name}
-            </li>
-          ))}
-          {!event.verified && (
-            <li className="rounded-full bg-violet-100 px-2 py-0.5 text-xs text-violet-900">
-              Auto-discovered
-            </li>
-          )}
-        </ul>
-        <div className="flex gap-4 text-sm">
+        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
           {event.cfp?.url && (
-            <a href={event.cfp.url} className="text-stone-700 hover:underline" rel="noopener">
-              Call for papers
+            <a href={event.cfp.url} className={actionLink} rel="noopener">
+              Call for papers<span className="sr-only">, {name}</span>
+              <ExternalLink aria-hidden="true" className="size-3.5" />
             </a>
           )}
-          <a href={event.websiteUrl} className="text-stone-700 hover:underline" rel="noopener">
-            Website
+          <a href={event.websiteUrl} className={actionLink} rel="noopener">
+            Website<span className="sr-only">, {name}</span>
+            <ExternalLink aria-hidden="true" className="size-3.5" />
+          </a>
+          <a href={eventPath(event.id)} className={actionLink}>
+            Details<span className="sr-only">, {name}</span>
+            <ArrowRight aria-hidden="true" className="size-3.5" />
           </a>
         </div>
       </div>

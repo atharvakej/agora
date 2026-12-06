@@ -1,0 +1,58 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { badge, button, card, chip, cx, focusRing, segmented } from '@/lib/ui/styles';
+
+const classes = (value: string) => value.split(' ');
+
+describe('cx', () => {
+  it('joins classes and skips falsy values', () => {
+    expect(cx('a', false, 'b', null, undefined, '', 'c')).toBe('a b c');
+  });
+});
+
+describe('class recipes', () => {
+  it('keeps every class a complete string literal', () => {
+    const source = readFileSync(new URL('../../src/lib/ui/styles.ts', import.meta.url), 'utf8');
+    expect(source).not.toMatch(/\$\{/);
+  });
+
+  it('builds buttons from variant and size, with a focus ring', () => {
+    expect(classes(button({ variant: 'primary', size: 'sm' }))).toEqual(
+      expect.arrayContaining(['bg-clay-700', 'h-8', 'focus-visible:outline-2']),
+    );
+    expect(classes(button({ variant: 'ghost', size: 'icon' }))).toEqual(
+      expect.arrayContaining(['size-9', 'hover:bg-stone-200/70']),
+    );
+    expect(button()).toBe(button({ variant: 'secondary', size: 'md' }));
+    expect(button({ variant: 'ghost' })).not.toContain('bg-clay-700');
+  });
+
+  it('maps badge tones to distinct status colors', () => {
+    expect(badge('urgent')).toContain('text-red-800');
+    expect(badge('soon')).toContain('text-amber-900');
+    expect(badge('later')).toContain('text-emerald-800');
+    expect(badge('accent')).toContain('text-clay-800');
+    expect(badge()).toBe(badge('neutral'));
+  });
+
+  it('switches chips between active and inactive styles', () => {
+    expect(chip({ active: true })).toContain('bg-clay-50');
+    expect(chip({ active: false })).not.toContain('bg-clay-50');
+    expect(chip()).toBe(chip({ active: false }));
+    expect(chip({ active: true })).toContain(focusRing);
+  });
+
+  it('styles segmented options from the checked and focused radio inside them', () => {
+    const { group, option, input } = segmented();
+    expect(group).toContain('rounded-lg');
+    expect(classes(option)).toEqual(
+      expect.arrayContaining(['has-checked:bg-white', 'has-focus-visible:outline-2']),
+    );
+    expect(input).toBe('sr-only');
+  });
+
+  it('uses dark variants for surfaces', () => {
+    expect(card()).toContain('dark:bg-stone-900');
+    expect(focusRing).toContain('dark:outline-clay-400');
+  });
+});

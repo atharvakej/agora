@@ -1,53 +1,92 @@
 ---
+import { Check, ClipboardList, ExternalLink, GitPullRequest } from 'lucide-react';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { contributingUrl, submitConferenceUrl } from '@/lib/site';
+import { button, card, cx, kicker } from '@/lib/ui/styles';
+
+const optionIcon =
+  'flex size-10 items-center justify-center rounded-lg bg-clay-50 text-clay-700 ring-1 ring-clay-200 ring-inset dark:bg-clay-950/60 dark:text-clay-300 dark:ring-clay-900';
+const optionHeading = 'mt-4 font-serif text-xl font-semibold text-stone-950 dark:text-white';
+const optionText = 'mt-2 flex-1 text-sm leading-relaxed text-stone-700 dark:text-stone-300';
 ---
 
 <BaseLayout
   title="Submit a conference"
   description="Suggest a conference, workshop, or call for papers for Agora."
 >
-  <div class="max-w-2xl">
-    <h1 class="font-serif text-3xl font-semibold tracking-tight">Submit a conference</h1>
-    <p class="mt-3 leading-relaxed text-stone-700">
+  <div class="max-w-3xl">
+    <p class={kicker}>Contribute</p>
+    <h1 class="mt-2 font-serif text-3xl leading-tight font-semibold tracking-tight text-balance text-stone-950 sm:text-4xl dark:text-white">
+      Submit a conference
+    </h1>
+    <p class="mt-4 max-w-2xl text-lg leading-relaxed text-pretty text-stone-600 dark:text-stone-400">
       Agora is maintained in the open. Every listing is a small file in a public GitHub repository,
       and every addition is reviewed against the organizer's official website before it appears
       here.
     </p>
 
-    <section class="mt-8 rounded-lg border border-stone-200 bg-white p-6">
-      <h2 class="font-semibold">Suggest it with a form</h2>
-      <p class="mt-2 text-sm text-stone-700">
-        No coding needed. Fill in the event name, official link, dates, and deadlines. You need a
-        free GitHub account to submit.
-      </p>
-      <a
-        href={submitConferenceUrl()}
-        rel="noopener"
-        class="mt-4 inline-block rounded-md bg-stone-900 px-4 py-2 text-sm font-medium text-white no-underline hover:bg-stone-700"
-      >
-        Open the submission form
-      </a>
-    </section>
+    <div class="mt-10 grid gap-4 sm:grid-cols-2">
+      <section class={cx(card(), 'flex flex-col p-6')}>
+        <span class={optionIcon}>
+          <ClipboardList aria-hidden="true" className="size-5" />
+        </span>
+        <h2 class={optionHeading}>Suggest it with a form</h2>
+        <p class={optionText}>
+          No coding needed. Fill in the event name, official link, dates, and deadlines. You need a
+          free GitHub account to submit.
+        </p>
+        <a
+          href={submitConferenceUrl()}
+          rel="noopener"
+          class={cx(button({ variant: 'primary' }), 'mt-5 self-start')}
+        >
+          Open the submission form
+          <ExternalLink aria-hidden="true" className="size-4" />
+        </a>
+      </section>
 
-    <section class="mt-4 rounded-lg border border-stone-200 bg-white p-6">
-      <h2 class="font-semibold">Add it yourself</h2>
-      <p class="mt-2 text-sm text-stone-700">
-        Comfortable with Git? Add a YAML file under <code>data/events/</code> and open a pull
-        request. The contributing guide explains the format, and automated checks validate it for
-        you.
-      </p>
-      <a href={contributingUrl} rel="noopener" class="mt-4 inline-block text-sm underline">
-        Read the contributing guide
-      </a>
-    </section>
+      <section class={cx(card(), 'flex flex-col p-6')}>
+        <span class={optionIcon}>
+          <GitPullRequest aria-hidden="true" className="size-5" />
+        </span>
+        <h2 class={optionHeading}>Add it yourself</h2>
+        <p class={optionText}>
+          Comfortable with Git? Add a YAML file under{' '}
+          <code class="rounded bg-stone-100 px-1 py-0.5 font-mono text-[0.8125rem] dark:bg-stone-800">
+            data/events/
+          </code>{' '}
+          and open a pull request. The contributing guide explains the format, and automated checks
+          validate it for you.
+        </p>
+        <a
+          href={contributingUrl}
+          rel="noopener"
+          class={cx(button({ variant: 'secondary' }), 'mt-5 self-start')}
+        >
+          Read the contributing guide
+          <ExternalLink aria-hidden="true" className="size-4" />
+        </a>
+      </section>
+    </div>
 
-    <section class="mt-8 text-sm text-stone-700">
-      <h2 class="font-semibold text-stone-900">What makes a listing useful</h2>
-      <ul class="mt-2 list-disc space-y-1 pl-5">
-        <li>A link to the official conference or call-for-papers page.</li>
-        <li>Event dates, city and country, and whether it is in person, hybrid, or online.</li>
-        <li>Abstract and full-paper deadlines, with the time zone if the organizer states one.</li>
+    <section class="mt-12">
+      <h2 class="font-serif text-xl font-semibold text-stone-950 dark:text-white">
+        What makes a listing useful
+      </h2>
+      <ul class="mt-4 flex flex-col gap-3 text-stone-700 dark:text-stone-300">
+        {[
+          'A link to the official conference or call-for-papers page.',
+          'Event dates, city and country, and whether it is in person, hybrid, or online.',
+          'Abstract and full-paper deadlines, with the time zone if the organizer states one.',
+        ].map((item) => (
+          <li class="flex gap-3">
+            <Check
+              aria-hidden="true"
+              className="mt-0.5 size-5 shrink-0 text-clay-600 dark:text-clay-400"
+            />
+            <span>{item}</span>
+          </li>
+        ))}
       </ul>
     </section>
   </div>

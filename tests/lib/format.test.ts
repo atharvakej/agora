@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { formatDateRange, formatInstant, formatIsoDate } from '@/lib/time/format';
+import {
+  dateTileParts,
+  formatDateRange,
+  formatInstant,
+  formatIsoDate,
+  formatMonthDay,
+} from '@/lib/time/format';
 import { describeTimeZone, isValidTimeZone } from '@/lib/time/zones';
 
 describe('date formatting', () => {
@@ -11,6 +17,13 @@ describe('date formatting', () => {
     expect(formatDateRange('2027-08-06', '2027-08-10')).toBe('Aug 6 - 10, 2027');
     expect(formatDateRange('2027-03-31', '2027-04-02')).toBe('Mar 31 - Apr 2, 2027');
     expect(formatDateRange('2027-06-01', '2027-06-01')).toBe('Jun 1, 2027');
+  });
+
+  it('formats month and day for tiles and short labels', () => {
+    expect(formatMonthDay('2027-01-22')).toBe('Jan 22');
+    expect(formatMonthDay('2027-12-01')).toBe('Dec 1');
+    expect(dateTileParts('2027-01-02')).toEqual({ month: 'Jan', day: '2', year: '2027' });
+    expect(dateTileParts('2026-12-31')).toEqual({ month: 'Dec', day: '31', year: '2026' });
   });
 
   it('formats instants in a given zone', () => {

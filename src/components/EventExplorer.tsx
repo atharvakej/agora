@@ -1,19 +1,26 @@
-import { useEffect, useMemo, useState } from 'react';
+import { SearchX } from 'lucide-react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { EventSummary } from '@/lib/data/summary';
-import { applyFilters, type EventFilters } from '@/lib/filter/facets';
+import { countPanelFilters, listActiveFilters } from '@/lib/filter/active';
+import { applyFilters, DEFAULT_FILTERS, type EventFilters } from '@/lib/filter/facets';
 import {
   DEFAULT_STATE,
   searchParamsToState,
   stateToSearchParams,
   type ExplorerState,
 } from '@/lib/filter/query';
-import { SORT_KEYS, SORT_LABELS, sortEvents, type SortKey } from '@/lib/filter/sort';
+import { sortEvents } from '@/lib/filter/sort';
 import { EVENT_FORMATS, EVENT_TYPES, REGIONS } from '@/lib/schema/enums';
 import { createSearch } from '@/lib/search';
 import { submitConferenceUrl } from '@/lib/site';
 import { getEventTiming } from '@/lib/time/deadline';
+import { button, cx, link } from '@/lib/ui/styles';
+import ActiveFilters from './ActiveFilters';
 import EventCard, { type TimedEvent } from './EventCard';
+import ExplorerToolbar from './ExplorerToolbar';
+import FilterDrawer from './FilterDrawer';
 import FilterPanel, { type FilterOptions } from './FilterPanel';
+import SearchBox from './SearchBox';
 import { useNow } from './useNow';
 
 export interface EventExplorerProps {
@@ -52,6 +59,10 @@ export default function EventExplorer({
   const { now, mounted } = useNow(builtAt);
   const [state, setState] = useState<ExplorerState>(DEFAULT_STATE);
   const [urlLoaded, setUrlLoaded] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const sidebarHeadingId = useId();
+  const resultsHeadingId = useId();
 
   useEffect(() => {
     setState(searchParamsToState(new URLSearchParams(window.location.search)));
@@ -80,62 +91,77 @@ export default function EventExplorer({
     () => deriveOptions(events, disciplines, state.filters.discipline),
     [events, disciplines, state.filters.discipline],
   );
+  const filterNames = useMemo(
+    () => ({
+      disciplines: Object.fromEntries(disciplines.map((d) => [d.id, d.name])),
+      subfields: Object.fromEntries(
+        disciplines.flatMap((d) => d.subfields).map((s) => [s.id, s.name] as const),
+      ),
+    }),
+    [disciplines],
+  );
+  const activeFilters = useMemo(
+    () => listActiveFilters(state.filters, filterNames),
+    [state.filters, filterNames],
+  );
 
   const updateFilters = (patch: Partial<EventFilters>) =>
     setState((prev) => ({ ...prev, filters: { ...prev.filters, ...patch } }));
-  const isDefault = stateToSearchParams(state).toString() === '';
+  const clearFilters = () => setState((prev) => ({ ...prev, filters: DEFAULT_FILTERS }));
+
+  const panel = <FilterPanel filters={state.filters} options={options} onChange={updateFilters} />;
 
   return (
-    <div className="grid gap-8 md:grid-cols-[15rem_1fr]">
-      <aside aria-label="Filters" className="md:sticky md:top-6 md:self-start">
-        <FilterPanel filters={state.filters} options={options} onChange={updateFilters} />
-      </aside>
+    <div className="grid gap-8 md:grid-cols-[16rem_minmax(0,1fr)] lg:gap-12">
+      {!drawerOpen && (
+        <aside
+          aria-labelledby={sidebarHeadingId}
+          className="hidden md:sticky md:top-20 md:block md:self-start"
+        >
+          <h2 id={sidebarHeadingId} className="mb-5 font-serif text-xl font-semibold">
+            Filters
+          </h2>
+          {panel}
+        </aside>
+      )}
 
-      <section aria-label="Events" className="min-w-0">
-        <div className="flex flex-col gap-3">
-          <label className="sr-only" htmlFor="event-search">
-            Search events
-          </label>
-          <input
-            id="event-search"
-            type="search"
-            placeholder="Search by name, acronym, organizer, or city"
-            className="w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-base shadow-sm focus:border-stone-600 focus:outline-none"
+      <section aria-labelledby={resultsHeadingId} className="min-w-0">
+        <h2 id={resultsHeadingId} className="sr-only">
+          Events
+        </h2>
+        <div className="flex flex-col gap-4">
+          <SearchBox
             value={state.filters.query}
-            onChange={(e) => updateFilters({ query: e.target.value })}
+            onChange={(query) => updateFilters({ query })}
+            inputRef={searchRef}
           />
-          <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-stone-600">
-            <p aria-live="polite">
-              {visible.length} {visible.length === 1 ? 'event' : 'events'}
-              {!isDefault && (
-                <button
-                  type="button"
-                  className="ml-3 text-stone-800 underline"
-                  onClick={() => setState(DEFAULT_STATE)}
-                >
-                  Clear filters
-                </button>
-              )}
-            </p>
-            <label className="flex items-center gap-2">
-              Sort by
-              <select
-                className="rounded-md border border-stone-300 bg-white px-2 py-1"
-                value={state.sort}
-                onChange={(e) => setState((prev) => ({ ...prev, sort: e.target.value as SortKey }))}
+          <ExplorerToolbar
+            count={visible.length}
+            sort={state.sort}
+            onSortChange={(sort) => setState((prev) => ({ ...prev, sort }))}
+            filtersTrigger={
+              <FilterDrawer
+                open={drawerOpen}
+                onOpenChange={setDrawerOpen}
+                activeCount={countPanelFilters(state.filters)}
+                resultCount={visible.length}
+                canClear={activeFilters.length > 0}
+                onClearAll={clearFilters}
               >
-                {SORT_KEYS.map((key) => (
-                  <option key={key} value={key}>
-                    {SORT_LABELS[key]}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
+                {panel}
+              </FilterDrawer>
+            }
+          />
+          <ActiveFilters
+            filters={activeFilters}
+            onRemove={updateFilters}
+            onClearAll={clearFilters}
+            fallbackFocus={searchRef}
+          />
         </div>
 
         {visible.length > 0 ? (
-          <ol className="mt-4 flex flex-col gap-4">
+          <ol className="mt-6 flex flex-col gap-4">
             {visible.map((event) => (
               <li key={event.id}>
                 <EventCard
@@ -148,11 +174,30 @@ export default function EventExplorer({
             ))}
           </ol>
         ) : (
-          <div className="mt-6 rounded-lg border border-dashed border-stone-300 p-8 text-center text-stone-600">
-            <p>No events match these filters.</p>
-            <p className="mt-2 text-sm">
+          <div className="mt-6 flex flex-col items-center rounded-xl border border-dashed border-stone-300 px-6 py-12 text-center dark:border-stone-700">
+            <SearchX
+              aria-hidden="true"
+              className="size-8 text-stone-400 dark:text-stone-500"
+              strokeWidth={1.5}
+            />
+            <p className="mt-3 font-medium text-stone-900 dark:text-stone-100">
+              No events match these filters.
+            </p>
+            {activeFilters.length > 0 && (
+              <button
+                type="button"
+                className={cx(button({ variant: 'secondary', size: 'sm' }), 'mt-4')}
+                onClick={() => {
+                  clearFilters();
+                  searchRef.current?.focus();
+                }}
+              >
+                Clear all filters
+              </button>
+            )}
+            <p className="mt-4 text-sm text-stone-600 dark:text-stone-400">
               Know one we are missing?{' '}
-              <a href={submitConferenceUrl()} className="underline" rel="noopener">
+              <a href={submitConferenceUrl()} className={link} rel="noopener">
                 Suggest a conference
               </a>
               .
