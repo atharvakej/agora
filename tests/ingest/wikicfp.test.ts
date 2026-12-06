@@ -3,13 +3,17 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   canonicalEventUrl,
+  feedUrl,
   normalizeWikiCfp,
   parseEventPage,
   parseRss,
   parseRssDescription,
   parseWhere,
+  wikicfpAdapter,
   type WikiCfpRaw,
 } from '../../scripts/ingest/adapters/wikicfp';
+import { RateLimitedError } from '../../scripts/ingest/http';
+import type { IngestContext } from '../../scripts/ingest/types';
 import { EventSchema } from '@/lib/schema';
 
 const fixture = (name: string) =>
@@ -149,6 +153,27 @@ describe('normalizeWikiCfp', () => {
     if (!result.ok) return;
     expect(result.candidate.event.cfp).toBeUndefined();
     expect(result.candidate.notes).toContain('No submission deadline listed on WikiCFP.');
+  });
+
+  it('stops at a rate limit and returns what it already fetched', async () => {
+    const requested: string[] = [];
+    const ctx: IngestContext = {
+      today: TODAY,
+      maxItems: 25,
+      maxRequests: 40,
+      fetchText: async (url) => {
+        requested.push(url);
+        if (url === feedUrl('sociology')) return fixture('rss-sociology.xml');
+        if (requested.length === 2) return fixture('event-203720.html');
+        throw new RateLimitedError(url);
+      },
+      isKnownSource: () => false,
+      log: () => {},
+    };
+    const result = await wikicfpAdapter.fetchRaw(ctx);
+    expect(result.items).toHaveLength(1);
+    expect(result.stopped).toMatch(/rate limited \(HTTP 429\)/);
+    expect(requested).toHaveLength(3);
   });
 
   it('skips closed calls and finished events', () => {

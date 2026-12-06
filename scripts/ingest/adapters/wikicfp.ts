@@ -2,8 +2,10 @@ import { XMLParser } from 'fast-xml-parser';
 import type { AgoraEventInput } from '@/lib/schema';
 import type { EventFormat, Region } from '@/lib/schema/enums';
 import { regionForCountry } from '../geo';
+import { isStopError } from '../http';
 import {
   decodeEntities,
+  eventSlug,
   inferEventType,
   inferFormat,
   parseHumanDate,
@@ -154,11 +156,6 @@ function splitTitle(rssTitle: string): { shortName?: string; title: string } {
   return { shortName: shortName || undefined, title: title || shortName };
 }
 
-function eventId(shortName: string | undefined, title: string, year: string): string {
-  const base = slugify(shortName ?? title, 50) || 'event';
-  return base.endsWith(year) ? base : `${base}-${year}`;
-}
-
 export function normalizeWikiCfp(raw: WikiCfpRaw, today: string): NormalizeResult {
   const sourceUrl = canonicalEventUrl(raw.item.link);
   const skip = (reason: string): NormalizeResult => ({ ok: false, sourceUrl, reason });
@@ -200,7 +197,7 @@ export function normalizeWikiCfp(raw: WikiCfpRaw, today: string): NormalizeResul
   if (deadlines.length === 0) notes.push('No submission deadline listed on WikiCFP.');
 
   const event: AgoraEventInput = {
-    id: eventId(shortName, title, dates.start.slice(0, 4)),
+    id: eventSlug(shortName ?? title, dates.start.slice(0, 4)),
     title,
     shortName,
     organizer,
@@ -236,23 +233,29 @@ export const wikicfpAdapter: SourceAdapter<WikiCfpRaw> = {
 
   async fetchRaw(ctx: IngestContext) {
     const raws: WikiCfpRaw[] = [];
-    for (const [category, discipline] of Object.entries(WIKICFP_CATEGORIES)) {
-      const items = parseRss(await ctx.fetchText(feedUrl(category)));
-      ctx.log(`wikicfp: ${items.length} items in the "${category}" feed`);
-      for (const item of items) {
-        if (raws.length >= ctx.maxItems) break;
-        const sourceUrl = canonicalEventUrl(item.link);
-        if (ctx.isKnownSource(sourceUrl)) continue;
-        const rssDates = parseHumanDateRange(parseRssDescription(item.description).when ?? '');
-        if (rssDates && rssDates.end < ctx.today) continue;
-        try {
-          raws.push({ category, discipline, item, html: await ctx.fetchText(sourceUrl) });
-        } catch (error) {
-          ctx.log(`wikicfp: skipped ${sourceUrl}: ${(error as Error).message}`);
+    try {
+      for (const [category, discipline] of Object.entries(WIKICFP_CATEGORIES)) {
+        const items = parseRss(await ctx.fetchText(feedUrl(category)));
+        ctx.log(`wikicfp: ${items.length} items in the "${category}" feed`);
+        for (const item of items) {
+          if (raws.length >= ctx.maxItems) break;
+          const sourceUrl = canonicalEventUrl(item.link);
+          if (ctx.isKnownSource(sourceUrl)) continue;
+          const rssDates = parseHumanDateRange(parseRssDescription(item.description).when ?? '');
+          if (rssDates && rssDates.end < ctx.today) continue;
+          try {
+            raws.push({ category, discipline, item, html: await ctx.fetchText(sourceUrl) });
+          } catch (error) {
+            if (isStopError(error)) throw error;
+            ctx.log(`wikicfp: skipped ${sourceUrl}: ${(error as Error).message}`);
+          }
         }
       }
+    } catch (error) {
+      if (isStopError(error)) return { items: raws, stopped: error.message };
+      throw error;
     }
-    return raws;
+    return { items: raws };
   },
 
   normalize(raw, ctx) {
