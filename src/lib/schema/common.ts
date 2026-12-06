@@ -1,11 +1,12 @@
 import { z } from 'zod';
+import { SLUG_PATTERN } from '@/lib/slug';
 import { isValidTimeZone } from '@/lib/time/zones';
 
 export { AOE } from '@/lib/time/zones';
 
 export const SlugSchema = z
   .string()
-  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'must be lowercase kebab-case (a-z, 0-9, hyphens)');
+  .regex(SLUG_PATTERN, 'must be lowercase kebab-case (a-z, 0-9, hyphens)');
 
 export const IsoDateSchema = z.iso.date();
 
