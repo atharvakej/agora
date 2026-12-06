@@ -1,0 +1,33 @@
+id: winir-2027
+title: WINIR Conference on Institutions for Innovation, Breakthrough Technologies and Global Challenges
+shortName: WINIR 2027
+organizer: World Interdisciplinary Network for Institutional Research
+discipline: sociology
+subfields: [economic, science-technology, global-development]
+eventType: conference
+format: in-person
+location:
+  city: São Paulo
+  country: Brazil
+  region: latin-america
+dates:
+  start: 2027-06-01
+  end: 2027-06-03
+cfp:
+  abstractDeadline: 2026-12-20
+  paperDeadline: 2027-05-07
+  notification: 2027-01-10
+  url: https://winir.org/winir-2027/
+websiteUrl: https://winir.org/winir-2027/
+summary: >-
+  The twelfth WINIR conference, held with FGV EAESP, asks which institutions foster innovation and
+  the productive use of technologies such as AI, with special attention to the Global South.
+  Individual abstracts and 3-4 paper session proposals on this theme or any institutional research
+  topic are welcome, and accepted authors send full papers by 7 May 2027. A Young Scholars Workshop
+  for early-career researchers runs on 31 May; its call closed on 5 December 2026.
+tags: [interdisciplinary, international-conference]
+provenance:
+  status: verified
+  source: manual
+  sourceUrl: https://winir.org/winir-2027/
+  lastVerifiedAt: 2026-12-07

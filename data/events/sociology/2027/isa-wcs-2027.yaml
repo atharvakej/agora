@@ -1,0 +1,32 @@
+id: isa-wcs-2027
+title: XXI ISA World Congress of Sociology
+shortName: ISA WCS 2027
+organizer: International Sociological Association
+discipline: sociology
+subfields: [general, global-development]
+eventType: conference
+format: in-person
+location:
+  city: Gwangju
+  country: South Korea
+  region: asia
+dates:
+  start: 2027-07-04
+  end: 2027-07-10
+cfp:
+  abstractDeadline: 2026-10-14
+  notification: 2026-12-04
+  timezone: UTC
+  url: https://www.isa-sociology.org/isa-events/xxi-world-congress-of-sociology/congress-guidelines
+websiteUrl: https://www.isa-sociology.org/isa-events/xxi-world-congress-of-sociology
+summary: >-
+  Theme: "Global Sociology in Turbulent Times." A fully in-person congress built from sessions run
+  by ISA research committees, working groups, and thematic groups. The call for abstracts (up to
+  300 words, each sent to one session) closed on 14 October 2026. Accepted authors can apply for a
+  registration grant by 27 January 2027 and must register by 23 March 2027 to stay in the programme.
+tags: [world-congress, international-conference]
+provenance:
+  status: verified
+  source: manual
+  sourceUrl: https://www.isa-sociology.org/sites/default/files/2026-08/Guidelines-for-the-Scientific-Programme-of-Sessions-Organised-RCWGTG-V2.pdf
+  lastVerifiedAt: 2026-12-07

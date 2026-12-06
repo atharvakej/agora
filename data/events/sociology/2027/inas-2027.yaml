@@ -1,0 +1,31 @@
+id: inas-2027
+title: 19th Annual Conference of the International Network of Analytical Sociology
+shortName: INAS 2027
+organizer: International Network of Analytical Sociology
+discipline: sociology
+subfields: [social-theory, computational, methods]
+eventType: conference
+format: in-person
+location:
+  city: Toulouse
+  country: France
+  region: europe
+dates:
+  start: 2027-05-19
+  end: 2027-05-21
+cfp:
+  abstractDeadline: 2027-01-11
+  url: https://inas2027.github.io/
+websiteUrl: https://inas2027.github.io/
+summary: >-
+  Annual meeting of analytical sociology, hosted by the Institute for Advanced Study in Toulouse
+  and Toulouse School of Economics. Any topic and method is welcome, especially work on social
+  mechanisms and the macro outcomes they produce. Each presenting author may send one abstract of
+  up to 350 words for a talk of about 20 minutes. Day one hosts a Women's Forum with flash talks
+  for junior scholars, and a few fee waivers are offered to scholars without conference funding.
+tags: [annual-meeting, analytical-sociology]
+provenance:
+  status: verified
+  source: manual
+  sourceUrl: https://inas2027.github.io/
+  lastVerifiedAt: 2026-12-07
