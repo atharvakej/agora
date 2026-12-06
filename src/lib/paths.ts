@@ -6,3 +6,9 @@ export function withBase(path: string): string {
 }
 
 export const eventPath = (id: string) => withBase(`events/${id}/`);
+
+/** Absolute URL of a site-relative path, for links read outside the site (calendar files). */
+export function absoluteUrl(path: string, site: URL | undefined): string {
+  if (!site) throw new Error('set `site` in astro.config.mjs to build absolute URLs');
+  return new URL(withBase(path), site).href;
+}
