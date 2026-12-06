@@ -19,6 +19,8 @@ interface Props {
   options: FilterOptions;
   /** Saved events that are still listed. */
   savedCount: number;
+  /** The calendar applies only "CFP open" from the status group, so it says so. */
+  calendarView?: boolean;
   onChange: (patch: Partial<EventFilters>) => void;
 }
 
@@ -63,8 +65,15 @@ function CheckboxGroup<T extends string>({
   );
 }
 
-export default function FilterPanel({ filters, options, savedCount, onChange }: Props) {
+export default function FilterPanel({
+  filters,
+  options,
+  savedCount,
+  calendarView = false,
+  onChange,
+}: Props) {
   const statusName = useId();
+  const statusHintId = useId();
   const disciplineId = useId();
   const status = segmented();
   const shownStatus = effectiveStatus(filters);
@@ -89,7 +98,7 @@ export default function FilterPanel({ filters, options, savedCount, onChange }: 
         <span className="sr-only">{` (${savedCount} ${savedCount === 1 ? 'event' : 'events'})`}</span>
       </label>
 
-      <fieldset>
+      <fieldset aria-describedby={calendarView ? statusHintId : undefined}>
         <legend className={legendClass}>Show</legend>
         <div className={status.group}>
           {STATUS_FILTERS.map((value: StatusFilter) => (
@@ -106,6 +115,14 @@ export default function FilterPanel({ filters, options, savedCount, onChange }: 
             </label>
           ))}
         </div>
+        {calendarView && (
+          <p
+            id={statusHintId}
+            className="mt-2 text-xs text-pretty text-stone-600 dark:text-stone-400"
+          >
+            The calendar shows every month, so only CFP open changes what it shows.
+          </p>
+        )}
       </fieldset>
 
       {options.disciplines.length > 1 && (

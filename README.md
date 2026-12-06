@@ -11,6 +11,8 @@ built to add other disciplines without changing the app.
 - Sorts by the next open deadline, with countdowns shown in the visitor's local time.
 - Filters by status (upcoming, CFP open, past), subfield, format, region, and event type, and
   keeps the filters in the URL so any view can be shared.
+- Shows deadlines and conference dates on a month calendar (an agenda on phones) with the same
+  search and filters, in the visitor's time zone and week start.
 - Lets visitors save events in their browser (no account), share a saved list as a link, and
   download it as a calendar file. Every event also has an `.ics` file and Google Calendar links,
   and [calendar feeds](https://atharvakej.github.io/agora/subscribe/) keep deadlines in sync.
