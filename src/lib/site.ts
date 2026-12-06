@@ -6,6 +6,18 @@ export const SITE = {
   repoUrl: 'https://github.com/atharvakej/agora',
 } as const;
 
+export const LICENSES = {
+  code: { id: 'MIT', name: 'MIT', url: `${SITE.repoUrl}/blob/main/LICENSE` },
+  data: {
+    id: 'CC-BY-SA-4.0',
+    name: 'CC BY-SA 4.0',
+    url: 'https://creativecommons.org/licenses/by-sa/4.0/',
+    attribution:
+      'Agora contributors (https://github.com/atharvakej/agora). Events with provenance.source ' +
+      '"wikicfp" are derived from WikiCFP (http://www.wikicfp.com), licensed CC BY-SA 3.0.',
+  },
+} as const;
+
 const newIssue = (template: string, params: Record<string, string> = {}) =>
   `${SITE.repoUrl}/issues/new?${new URLSearchParams({ template, ...params }).toString()}`;
 

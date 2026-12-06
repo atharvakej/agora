@@ -214,6 +214,13 @@ main reason discovered events go through review instead of being published autom
 - **Review before publish.** Auto-discovered data is useful for coverage but unreliable for
   accuracy, so it goes through the same pull request review as human contributions.
 
+## Licensing
+
+The code is MIT licensed (`LICENSE`). The data in `data/` and the published `events.json` are
+CC BY-SA 4.0 (`data/LICENSE.md`), which keeps the dataset compatible with the share-alike terms
+of WikiCFP (CC BY-SA 3.0, whose adaptations may use later versions). `events.json` carries the
+license and attribution in its `license` field, and the site footer links both licenses.
+
 ## Roadmap (phase 2)
 
 - Calendar and timeline view of deadlines and event dates.

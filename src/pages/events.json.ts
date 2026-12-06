@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getDataset } from '@/lib/data/load';
+import { LICENSES } from '@/lib/site';
 
 export const GET: APIRoute = async () => {
   const { events, disciplines } = await getDataset();
@@ -8,6 +9,7 @@ export const GET: APIRoute = async () => {
   );
   const body = {
     generatedAt: new Date().toISOString(),
+    license: LICENSES.data,
     count: sorted.length,
     disciplines,
     events: sorted,

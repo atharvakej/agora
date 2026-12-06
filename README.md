@@ -50,3 +50,10 @@ or the [correction form](https://github.com/atharvakej/agora/issues/new?template
 or add the YAML file yourself. [CONTRIBUTING.md](CONTRIBUTING.md) explains how.
 
 Always confirm deadlines on the organizer's official website before submitting your work.
+
+## License
+
+- **Code:** [MIT](LICENSE).
+- **Data** (`data/` and `events.json`): [CC BY-SA 4.0](data/LICENSE.md). Credit "Agora
+  contributors" and share adaptations under the same license. Events imported from WikiCFP are
+  derived from listings licensed CC BY-SA 3.0 and link back to their source.
