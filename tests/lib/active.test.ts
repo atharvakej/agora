@@ -22,6 +22,7 @@ describe('listActiveFilters', () => {
     const active = listActiveFilters(
       filters({
         query: ' chicago ',
+        saved: true,
         status: 'cfp-open',
         discipline: 'sociology',
         subfields: ['urban', 'unknown-id'],
@@ -33,6 +34,7 @@ describe('listActiveFilters', () => {
     );
     expect(active.map(({ facet, label }) => `${facet}: ${label}`)).toEqual([
       'Search: chicago',
+      'Show: Saved only',
       'Show: CFP open',
       'Discipline: Sociology',
       'Subfield: Urban & Community Sociology',
@@ -51,9 +53,20 @@ describe('listActiveFilters', () => {
       formats: ['hybrid', 'online'],
     });
     const [status, discipline, hybrid] = listActiveFilters(current, names);
-    expect(status?.patch).toEqual({ status: 'upcoming' });
+    expect(status?.patch).toEqual({ status: null });
     expect(discipline?.patch).toEqual({ discipline: null, subfields: [] });
     expect(hybrid?.patch).toEqual({ formats: ['online'] });
+    const [saved] = listActiveFilters(filters({ saved: true }), names);
+    expect(saved?.patch).toEqual({ saved: false });
+  });
+
+  it('lists a status only when it differs from the view default', () => {
+    expect(listActiveFilters(filters({ status: 'upcoming' }), names)).toEqual([]);
+    expect(listActiveFilters(filters({ saved: true, status: 'all' }), names)).toHaveLength(1);
+    const labels = listActiveFilters(filters({ saved: true, status: 'upcoming' }), names).map(
+      (entry) => entry.label,
+    );
+    expect(labels).toEqual(['Saved only', 'Upcoming']);
   });
 });
 
@@ -65,5 +78,11 @@ describe('countPanelFilters', () => {
         filters({ query: 'x', status: 'all', subfields: ['a', 'b'], regions: ['asia'] }),
       ),
     ).toBe(4);
+  });
+
+  it('counts Saved, and its default status not at all', () => {
+    expect(countPanelFilters(filters({ saved: true }))).toBe(1);
+    expect(countPanelFilters(filters({ saved: true, status: 'all' }))).toBe(1);
+    expect(countPanelFilters(filters({ saved: true, status: 'past' }))).toBe(2);
   });
 });

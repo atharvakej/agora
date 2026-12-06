@@ -1,5 +1,5 @@
 import { EVENT_FORMAT_LABELS, EVENT_TYPE_LABELS, REGION_LABELS } from '@/lib/schema/enums';
-import { DEFAULT_FILTERS, STATUS_FILTER_LABELS, type EventFilters } from './facets';
+import { explicitStatus, STATUS_FILTER_LABELS, type EventFilters } from './facets';
 
 export interface ActiveFilter {
   key: string;
@@ -18,13 +18,17 @@ export interface FilterNames {
 export function listActiveFilters(filters: EventFilters, names: FilterNames): ActiveFilter[] {
   const active: ActiveFilter[] = [];
   const query = filters.query.trim();
+  const status = explicitStatus(filters);
   if (query) active.push({ key: 'query', facet: 'Search', label: query, patch: { query: '' } });
-  if (filters.status !== DEFAULT_FILTERS.status) {
+  if (filters.saved) {
+    active.push({ key: 'saved', facet: 'Show', label: 'Saved only', patch: { saved: false } });
+  }
+  if (status) {
     active.push({
       key: 'status',
       facet: 'Show',
-      label: STATUS_FILTER_LABELS[filters.status],
-      patch: { status: DEFAULT_FILTERS.status },
+      label: STATUS_FILTER_LABELS[status],
+      patch: { status: null },
     });
   }
   if (filters.discipline) {
@@ -73,7 +77,8 @@ export function listActiveFilters(filters: EventFilters, names: FilterNames): Ac
 /** Active values set in the filter panel (the search query has its own control). */
 export function countPanelFilters(filters: EventFilters): number {
   return (
-    (filters.status !== DEFAULT_FILTERS.status ? 1 : 0) +
+    (filters.saved ? 1 : 0) +
+    (explicitStatus(filters) ? 1 : 0) +
     (filters.discipline ? 1 : 0) +
     filters.subfields.length +
     filters.formats.length +

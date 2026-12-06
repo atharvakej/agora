@@ -11,6 +11,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import EventMeta from '@/components/EventMeta';
+import EventSaveButton from '@/components/EventSaveButton';
 import KeyDates from '@/components/KeyDates';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getDataset } from '@/lib/data/load';
@@ -154,6 +155,7 @@ const menuHint = 'block text-xs text-stone-600 tabular-nums dark:text-stone-400'
             <ExternalLink aria-hidden="true" className="size-4" />
           </a>
         )}
+        <EventSaveButton client:load id={event.id} name={event.shortName ?? event.title} />
         <details data-calendar-menu class="group">
           <summary
             class={cx(

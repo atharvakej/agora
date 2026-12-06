@@ -1,17 +1,31 @@
 import { EVENT_FORMATS, EVENT_TYPES, REGIONS } from '@/lib/schema/enums';
-import { DEFAULT_FILTERS, STATUS_FILTERS, type EventFilters } from './facets';
+import { isSlug } from '@/lib/slug';
+import { DEFAULT_FILTERS, explicitStatus, STATUS_FILTERS, type EventFilters } from './facets';
 import { SORT_KEYS, type SortKey } from './sort';
 
 export interface ExplorerState {
   filters: EventFilters;
   sort: SortKey;
+  /**
+   * A shared list from `?ids=`: exactly these events, bypassing the status and facet filters
+   * (search still applies) and taking precedence over Saved. Null when not viewing one.
+   */
+  ids: string[] | null;
 }
 
 export const DEFAULT_SORT: SortKey = 'deadline';
-export const DEFAULT_STATE: ExplorerState = { filters: DEFAULT_FILTERS, sort: DEFAULT_SORT };
+export const DEFAULT_STATE: ExplorerState = {
+  filters: DEFAULT_FILTERS,
+  sort: DEFAULT_SORT,
+  ids: null,
+};
+
+export const MAX_SHARED_IDS = 100;
 
 const PARAM = {
+  ids: 'ids',
   query: 'q',
+  saved: 'saved',
   status: 'status',
   discipline: 'discipline',
   subfields: 'subfield',
@@ -21,43 +35,53 @@ const PARAM = {
   sort: 'sort',
 } as const;
 
-const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-
 function oneOf<T extends string>(allowed: readonly T[], value: string | null): T | undefined {
   return value !== null && (allowed as readonly string[]).includes(value)
     ? (value as T)
     : undefined;
 }
 
-function listOf<T extends string>(allowed: readonly T[] | RegExp, value: string | null): T[] {
+function listOf<T extends string>(
+  allowed: readonly T[] | ((item: string) => boolean),
+  value: string | null,
+): T[] {
   if (!value) return [];
   const accept = (item: string) =>
-    allowed instanceof RegExp ? allowed.test(item) : (allowed as readonly string[]).includes(item);
+    typeof allowed === 'function' ? allowed(item) : (allowed as readonly string[]).includes(item);
   return [...new Set(value.split(',').map((item) => item.trim()))].filter(accept) as T[];
 }
 
 /** Parses URL params into explorer state, silently dropping unknown or malformed values. */
 export function searchParamsToState(params: URLSearchParams): ExplorerState {
   const discipline = params.get(PARAM.discipline);
+  const saved = params.get(PARAM.saved) === '1';
+  const status = oneOf(STATUS_FILTERS, params.get(PARAM.status)) ?? null;
   return {
     filters: {
       query: params.get(PARAM.query)?.trim() ?? '',
-      status: oneOf(STATUS_FILTERS, params.get(PARAM.status)) ?? DEFAULT_FILTERS.status,
-      discipline: discipline && SLUG.test(discipline) ? discipline : null,
-      subfields: listOf<string>(SLUG, params.get(PARAM.subfields)),
+      status: explicitStatus({ status, saved }),
+      saved,
+      discipline: discipline && isSlug(discipline) ? discipline : null,
+      subfields: listOf<string>(isSlug, params.get(PARAM.subfields)),
       formats: listOf(EVENT_FORMATS, params.get(PARAM.formats)),
       regions: listOf(REGIONS, params.get(PARAM.regions)),
       eventTypes: listOf(EVENT_TYPES, params.get(PARAM.eventTypes)),
     },
     sort: oneOf(SORT_KEYS, params.get(PARAM.sort)) ?? DEFAULT_SORT,
+    ids: params.has(PARAM.ids)
+      ? listOf<string>(isSlug, params.get(PARAM.ids)).slice(0, MAX_SHARED_IDS)
+      : null,
   };
 }
 
 /** Serializes explorer state, omitting defaults so the canonical URL stays short. */
-export function stateToSearchParams({ filters, sort }: ExplorerState): URLSearchParams {
+export function stateToSearchParams({ filters, sort, ids }: ExplorerState): URLSearchParams {
   const params = new URLSearchParams();
+  const status = explicitStatus(filters);
+  if (ids) params.set(PARAM.ids, ids.join(','));
   if (filters.query) params.set(PARAM.query, filters.query);
-  if (filters.status !== DEFAULT_FILTERS.status) params.set(PARAM.status, filters.status);
+  if (filters.saved) params.set(PARAM.saved, '1');
+  if (status) params.set(PARAM.status, status);
   if (filters.discipline) params.set(PARAM.discipline, filters.discipline);
   if (filters.subfields.length) params.set(PARAM.subfields, filters.subfields.join(','));
   if (filters.formats.length) params.set(PARAM.formats, filters.formats.join(','));

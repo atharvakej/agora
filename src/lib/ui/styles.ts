@@ -47,6 +47,37 @@ export function button({
   return cx(BUTTON_BASE, BUTTON_VARIANTS[variant], BUTTON_SIZES[size], focusRing);
 }
 
+export type ToggleSize = 'md' | 'icon';
+
+const TOGGLE_BASE =
+  'inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg font-medium whitespace-nowrap transition-colors duration-150';
+
+const TOGGLE_SIZES: Record<ToggleSize, string> = {
+  md: 'h-10 border px-4 text-sm shadow-xs',
+  icon: 'size-9',
+};
+
+// Pressed toggles keep their label and switch to the accent tone.
+const TOGGLE_STATES: Record<ToggleSize, { off: string; on: string }> = {
+  md: {
+    off: 'border-stone-300 bg-white text-stone-800 hover:border-stone-400 hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:hover:border-stone-500 dark:hover:bg-stone-800',
+    on: 'border-clay-300 bg-clay-50 text-clay-800 hover:border-clay-400 hover:bg-clay-100 dark:border-clay-800 dark:bg-clay-950/60 dark:text-clay-100 dark:hover:border-clay-600',
+  },
+  icon: {
+    off: 'text-stone-500 hover:bg-stone-200/70 hover:text-stone-900 dark:text-stone-400 dark:hover:bg-stone-800 dark:hover:text-stone-50',
+    on: 'text-clay-700 hover:bg-clay-100 hover:text-clay-800 dark:text-clay-300 dark:hover:bg-clay-950/60 dark:hover:text-clay-200',
+  },
+};
+
+/** A button with `aria-pressed`, such as Save. */
+export function toggleButton({
+  pressed = false,
+  size = 'md',
+}: { pressed?: boolean; size?: ToggleSize } = {}): string {
+  const state = TOGGLE_STATES[size];
+  return cx(TOGGLE_BASE, TOGGLE_SIZES[size], pressed ? state.on : state.off, focusRing);
+}
+
 export type BadgeTone = Urgency | 'neutral' | 'accent' | 'info' | 'notice';
 
 const BADGE_BASE =

@@ -11,6 +11,9 @@ built to add other disciplines without changing the app.
 - Sorts by the next open deadline, with countdowns shown in the visitor's local time.
 - Filters by status (upcoming, CFP open, past), subfield, format, region, and event type, and
   keeps the filters in the URL so any view can be shared.
+- Lets visitors save events in their browser (no account), share a saved list as a link, and
+  download it as a calendar file. Every event also has an `.ics` file and Google Calendar links,
+  and [calendar feeds](https://atharvakej.github.io/agora/subscribe/) keep deadlines in sync.
 - Publishes the whole dataset as [`events.json`](https://atharvakej.github.io/agora/events.json).
 - Discovers new calls for papers on a schedule and proposes them as pull requests for review.
 

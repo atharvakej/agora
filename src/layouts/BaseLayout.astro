@@ -6,7 +6,7 @@ import GitHubMark from '@/components/icons/GitHubMark';
 import LogoMark from '@/components/icons/LogoMark';
 import { withBase } from '@/lib/paths';
 import { LICENSES, SITE, reportIssueUrl, submitConferenceUrl } from '@/lib/site';
-import { button, container, cx, focusRing, subtleLink } from '@/lib/ui/styles';
+import { badge, button, container, cx, focusRing, subtleLink } from '@/lib/ui/styles';
 
 interface Props {
   title?: string;
@@ -93,6 +93,18 @@ const footerLink = cx(
                 </a>
               </li>
             ))}
+            <li>
+              <a href={withBase('?saved=1')} class={cx(navLink, 'gap-1.5')}>
+                Saved
+                <span
+                  data-saved-count
+                  hidden
+                  aria-hidden="true"
+                  class={cx(badge('accent'), 'tabular-nums')}
+                ></span>
+                <span data-saved-count-label class="sr-only"></span>
+              </a>
+            </li>
             <li>
               <a
                 href={SITE.repoUrl}
@@ -185,5 +197,25 @@ const footerLink = cx(
         </div>
       </div>
     </footer>
+
+    <script>
+      import { getWatchlist } from '@/lib/watchlist/store';
+
+      const store = getWatchlist();
+      const badges = document.querySelectorAll<HTMLElement>('[data-saved-count]');
+      const labels = document.querySelectorAll<HTMLElement>('[data-saved-count-label]');
+      const render = () => {
+        const count = store.getSnapshot().ids.length;
+        for (const badge of badges) {
+          badge.textContent = String(count);
+          badge.hidden = count === 0;
+        }
+        for (const label of labels) {
+          label.textContent = count === 0 ? '' : ` (${count} ${count === 1 ? 'event' : 'events'})`;
+        }
+      };
+      render();
+      store.subscribe(render);
+    </script>
   </body>
 </html>
