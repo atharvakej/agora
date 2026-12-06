@@ -20,7 +20,7 @@ export const kicker =
   'text-xs font-semibold tracking-wide text-stone-600 uppercase dark:text-stone-400';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
-export type ButtonSize = 'sm' | 'md' | 'icon';
+export type ButtonSize = 'sm' | 'md' | 'icon' | 'icon-sm';
 
 const BUTTON_BASE =
   'inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg font-medium whitespace-nowrap no-underline transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50';
@@ -38,6 +38,7 @@ const BUTTON_SIZES: Record<ButtonSize, string> = {
   sm: 'h-8 px-3 text-sm',
   md: 'h-10 px-4 text-sm',
   icon: 'size-9',
+  'icon-sm': 'size-8',
 };
 
 export function button({
@@ -131,13 +132,25 @@ export interface SegmentedClasses {
   input: string;
 }
 
-export function segmented(): SegmentedClasses {
-  return {
+export type SegmentedSize = 'md' | 'sm';
+
+// `md` fills its container (the status control); `sm` is a 32 px tall inline control that lines
+// up with `sm` buttons in toolbars, with room for an icon before each label.
+const SEGMENTED: Record<SegmentedSize, Omit<SegmentedClasses, 'input'>> = {
+  md: {
     group: 'flex w-full gap-0.5 rounded-lg bg-stone-200/70 p-1 dark:bg-stone-800',
     option:
       'flex-1 cursor-pointer rounded-md px-2 py-1.5 text-center text-sm font-medium whitespace-nowrap text-stone-600 outline-clay-600 transition-colors duration-150 hover:text-stone-900 has-checked:bg-white has-checked:text-stone-900 has-checked:shadow-xs has-focus-visible:outline-2 has-focus-visible:outline-offset-1 dark:text-stone-400 dark:outline-clay-400 dark:hover:text-stone-100 dark:has-checked:bg-stone-950 dark:has-checked:text-stone-50',
-    input: 'sr-only',
-  };
+  },
+  sm: {
+    group: 'inline-flex shrink-0 gap-0.5 rounded-lg bg-stone-200/70 p-0.5 dark:bg-stone-800',
+    option:
+      'inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md px-2.5 py-1 text-sm font-medium whitespace-nowrap text-stone-600 outline-clay-600 transition-colors duration-150 hover:text-stone-900 has-checked:bg-white has-checked:text-stone-900 has-checked:shadow-xs has-focus-visible:outline-2 has-focus-visible:outline-offset-1 dark:text-stone-400 dark:outline-clay-400 dark:hover:text-stone-100 dark:has-checked:bg-stone-950 dark:has-checked:text-stone-50',
+  },
+};
+
+export function segmented({ size = 'md' }: { size?: SegmentedSize } = {}): SegmentedClasses {
+  return { ...SEGMENTED[size], input: 'sr-only' };
 }
 
 export function card(): string {

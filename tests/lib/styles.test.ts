@@ -61,6 +61,18 @@ describe('class recipes', () => {
       expect.arrayContaining(['has-checked:bg-white', 'has-focus-visible:outline-2']),
     );
     expect(input).toBe('sr-only');
+    expect(segmented()).toEqual(segmented({ size: 'md' }));
+  });
+
+  it('offers a compact segmented control that lines up with small buttons', () => {
+    const { group, option, input } = segmented({ size: 'sm' });
+    expect(classes(group)).toEqual(expect.arrayContaining(['inline-flex', 'p-0.5']));
+    expect(classes(group)).not.toContain('w-full');
+    expect(classes(option)).toEqual(
+      expect.arrayContaining(['py-1', 'has-checked:bg-white', 'has-focus-visible:outline-2']),
+    );
+    expect(input).toBe('sr-only');
+    expect(classes(button({ size: 'icon-sm' }))).toContain('size-8');
   });
 
   it('uses dark variants for surfaces', () => {
