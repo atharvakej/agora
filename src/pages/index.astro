@@ -4,6 +4,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getDataset } from '@/lib/data/load';
 import { computeHeroStats, describeOpenCalls, describeUpcomingEvents } from '@/lib/data/stats';
 import { subfieldNameMap, toEventSummary } from '@/lib/data/summary';
+import { absoluteUrl } from '@/lib/paths';
 
 const { events, disciplines } = await getDataset();
 const explorerDisciplines = disciplines.map(({ id, name, subfields }) => ({ id, name, subfields }));
@@ -46,5 +47,6 @@ const stats = computeHeroStats(events, builtAt);
     disciplines={explorerDisciplines}
     subfieldNames={subfieldNameMap(disciplines)}
     builtAt={builtAt}
+    siteUrl={absoluteUrl('', Astro.site)}
   />
 </BaseLayout>

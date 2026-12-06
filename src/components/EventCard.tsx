@@ -17,6 +17,8 @@ interface Props {
   mounted: boolean;
   /** Rendered in the card's reserved top-right slot (sized for a single icon button). */
   cornerAction?: ReactNode;
+  /** Fades the card, for example after it was removed from the saved list. */
+  dimmed?: boolean;
 }
 
 const actionLink = cx(
@@ -24,14 +26,27 @@ const actionLink = cx(
   focusRing,
 );
 
-export default function EventCard({ event, subfieldNames, now, mounted, cornerAction }: Props) {
+export default function EventCard({
+  event,
+  subfieldNames,
+  now,
+  mounted,
+  cornerAction,
+  dimmed = false,
+}: Props) {
   const subfields = event.subfields
     .map((id) => subfieldNames[`${event.discipline}/${id}`])
     .filter((name): name is string => Boolean(name));
   const name = event.shortName ?? event.title;
 
   return (
-    <article className={cx(card(), 'flex flex-col overflow-hidden sm:flex-row sm:gap-5 sm:p-5')}>
+    <article
+      className={cx(
+        card(),
+        'flex flex-col overflow-hidden transition-opacity duration-150 sm:flex-row sm:gap-5 sm:p-5',
+        dimmed && 'opacity-60',
+      )}
+    >
       <DateTile timing={event.timing} start={event.dates.start} now={now} mounted={mounted} />
 
       <div className="min-w-0 flex-1 p-4 pt-3 sm:p-0">

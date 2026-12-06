@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { badge, button, card, chip, cx, focusRing, segmented } from '@/lib/ui/styles';
+import { badge, button, card, chip, cx, focusRing, segmented, toggleButton } from '@/lib/ui/styles';
 
 const classes = (value: string) => value.split(' ');
 
@@ -40,6 +40,18 @@ describe('class recipes', () => {
     expect(chip({ active: false })).not.toContain('bg-clay-50');
     expect(chip()).toBe(chip({ active: false }));
     expect(chip({ active: true })).toContain(focusRing);
+  });
+
+  it('switches toggle buttons to the accent tone when pressed, at a fixed size', () => {
+    expect(toggleButton({ pressed: true })).toContain('bg-clay-50');
+    expect(toggleButton({ pressed: false })).not.toContain('bg-clay-50');
+    expect(toggleButton({ size: 'icon', pressed: true })).toContain('text-clay-700');
+    expect(classes(toggleButton({ size: 'icon' }))).toContain('size-9');
+    expect(toggleButton()).toBe(toggleButton({ pressed: false, size: 'md' }));
+    expect(toggleButton({ pressed: true })).toContain(focusRing);
+    const size = (pressed: boolean) =>
+      classes(toggleButton({ pressed })).filter((c) => /^(h-|px-|border$)/.test(c));
+    expect(size(true)).toEqual(size(false));
   });
 
   it('styles segmented options from the checked and focused radio inside them', () => {

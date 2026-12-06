@@ -1,6 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { applyFilters, DEFAULT_FILTERS, type EventFilters } from '@/lib/filter/facets';
-import { DEFAULT_STATE, searchParamsToState, stateToSearchParams } from '@/lib/filter/query';
+import {
+  applyFilters,
+  DEFAULT_FILTERS,
+  effectiveStatus,
+  normalizeFilters,
+  type EventFilters,
+} from '@/lib/filter/facets';
+import {
+  DEFAULT_STATE,
+  MAX_SHARED_IDS,
+  searchParamsToState,
+  stateToSearchParams,
+  type ExplorerState,
+} from '@/lib/filter/query';
+import { selectEvents } from '@/lib/filter/select';
 import { sortEvents } from '@/lib/filter/sort';
 import type { EventFormat, Region } from '@/lib/schema/enums';
 import { getEventTiming } from '@/lib/time/deadline';
@@ -117,6 +130,7 @@ describe('URL state', () => {
         eventTypes: ['workshop' as const],
       }),
       sort: 'start-date' as const,
+      ids: null,
     };
     const params = stateToSearchParams(state);
     expect(params.get('status')).toBe('cfp-open');
@@ -126,13 +140,131 @@ describe('URL state', () => {
   it('drops unknown and malformed values', () => {
     const state = searchParamsToState(
       new URLSearchParams(
-        'status=bogus&format=hybrid,teleport&region=mars&subfield=Bad Slug,urban&sort=x',
+        'status=bogus&format=hybrid,teleport&region=mars&subfield=Bad Slug,urban&sort=x&saved=yes',
       ),
     );
-    expect(state.filters.status).toBe('upcoming');
+    expect(state.filters.status).toBeNull();
+    expect(effectiveStatus(state.filters)).toBe('upcoming');
+    expect(state.filters.saved).toBe(false);
     expect(state.filters.formats).toEqual(['hybrid']);
     expect(state.filters.regions).toEqual([]);
     expect(state.filters.subfields).toEqual(['urban']);
     expect(state.sort).toBe('deadline');
+    expect(state.ids).toBeNull();
+  });
+
+  const parse = (query: string) => searchParamsToState(new URLSearchParams(query));
+  const serialize = (state: ExplorerState) => stateToSearchParams(state).toString();
+
+  it('round-trips saved and ids', () => {
+    const saved: ExplorerState = { ...DEFAULT_STATE, filters: filters({ saved: true }) };
+    expect(serialize(saved)).toBe('saved=1');
+    expect(parse('saved=1')).toEqual(saved);
+
+    const shared: ExplorerState = { ...DEFAULT_STATE, ids: ['asa-2027', 'bsa-2027'] };
+    expect(parse(serialize(shared))).toEqual(shared);
+    expect(parse('ids=asa-2027,bsa-2027').ids).toEqual(['asa-2027', 'bsa-2027']);
+  });
+
+  it('validates, dedupes, and caps shared ids', () => {
+    expect(parse('ids=asa-2027,Bad_Id,,asa-2027,-x,bsa-2027').ids).toEqual([
+      'asa-2027',
+      'bsa-2027',
+    ]);
+    expect(parse(`ids=${'a'.repeat(129)},ok`).ids).toEqual(['ok']);
+    const many = Array.from({ length: MAX_SHARED_IDS + 20 }, (_, i) => `event-${i}`);
+    const capped = parse(`ids=${many.join(',')}`).ids;
+    expect(capped).toHaveLength(MAX_SHARED_IDS);
+    expect(capped?.at(-1)).toBe(`event-${MAX_SHARED_IDS - 1}`);
+  });
+
+  it('keeps an empty or fully invalid ids param as an empty shared list', () => {
+    expect(parse('ids=').ids).toEqual([]);
+    expect(parse('ids=NOT VALID').ids).toEqual([]);
+    expect(serialize({ ...DEFAULT_STATE, ids: [] })).toBe('ids=');
+  });
+
+  it('defaults the saved view to all statuses without writing it into the state', () => {
+    const state = parse('saved=1');
+    expect(state.filters.status).toBeNull();
+    expect(effectiveStatus(state.filters)).toBe('all');
+    expect(effectiveStatus(parse('saved=1&status=cfp-open').filters)).toBe('cfp-open');
+    expect(serialize(parse('saved=1&status=cfp-open'))).toBe('saved=1&status=cfp-open');
+    expect(serialize(parse('saved=1&status=upcoming'))).toBe('saved=1&status=upcoming');
+  });
+
+  it('drops a status equal to the view default', () => {
+    expect(serialize(parse('saved=1&status=all'))).toBe('saved=1');
+    expect(serialize(parse('status=upcoming'))).toBe('');
+    expect(serialize(parse('status=all'))).toBe('status=all');
+  });
+
+  it('does not leave status=all behind when Saved is turned off', () => {
+    const off = (query: string) => {
+      const { filters: current } = parse(query);
+      return normalizeFilters({ ...current, saved: false });
+    };
+    expect(serialize({ ...DEFAULT_STATE, filters: off('saved=1') })).toBe('');
+    expect(serialize({ ...DEFAULT_STATE, filters: off('saved=1&status=all') })).toBe('');
+    expect(serialize({ ...DEFAULT_STATE, filters: off('saved=1&status=upcoming') })).toBe('');
+    expect(serialize({ ...DEFAULT_STATE, filters: off('saved=1&status=past') })).toBe(
+      'status=past',
+    );
+  });
+});
+
+describe('selectEvents', () => {
+  const none = new Set<string>();
+  const select = (selection: Partial<Parameters<typeof selectEvents>[1]>) =>
+    ids(
+      selectEvents(events, {
+        filters: DEFAULT_FILTERS,
+        ids: null,
+        searchHits: null,
+        savedIds: none,
+        ...selection,
+      }),
+    );
+
+  it('shows saved events only, past ones included, when Saved is on', () => {
+    const savedIds = new Set(['past', 'open-soon', 'missing-id']);
+    expect(select({ filters: filters({ saved: true }), savedIds })).toEqual(['open-soon', 'past']);
+    expect(select({ filters: filters({ saved: true, status: 'cfp-open' }), savedIds })).toEqual([
+      'open-soon',
+    ]);
+    expect(select({ filters: filters({ saved: true }) })).toEqual([]);
+  });
+
+  it('keeps just-removed events in the saved view', () => {
+    const result = select({
+      filters: filters({ saved: true }),
+      savedIds: new Set(['open-soon']),
+      keep: new Set(['closed']),
+    });
+    expect(result).toEqual(['open-soon', 'closed']);
+  });
+
+  it('ignores Saved outside the saved view', () => {
+    expect(select({ savedIds: new Set(['past']) })).not.toContain('past');
+  });
+
+  it('shows exactly the shared ids, bypassing status, facets, and Saved', () => {
+    const result = select({
+      ids: ['past', 'no-cfp', 'unknown-id'],
+      filters: filters({ saved: true, status: 'cfp-open', formats: ['hybrid'] }),
+    });
+    expect(result).toEqual(['no-cfp', 'past']);
+  });
+
+  it('still applies search to a shared list', () => {
+    expect(select({ ids: ['past', 'no-cfp'], searchHits: new Set(['past']) })).toEqual(['past']);
+  });
+
+  it('lets a view override the status', () => {
+    expect(select({ status: 'all' })).toHaveLength(events.length);
+    expect(select({ filters: filters({ status: 'past' }), status: 'cfp-open' })).toEqual([
+      'open-late',
+      'open-soon',
+    ]);
   });
 });

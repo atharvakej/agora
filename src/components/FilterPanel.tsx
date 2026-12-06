@@ -1,10 +1,10 @@
-import { ChevronDown } from 'lucide-react';
+import { Bookmark, ChevronDown } from 'lucide-react';
 import { useId } from 'react';
 import type { EventFilters, StatusFilter } from '@/lib/filter/facets';
-import { STATUS_FILTER_LABELS, STATUS_FILTERS } from '@/lib/filter/facets';
+import { effectiveStatus, STATUS_FILTER_LABELS, STATUS_FILTERS } from '@/lib/filter/facets';
 import type { EventFormat, EventType, Region } from '@/lib/schema/enums';
 import { EVENT_FORMAT_LABELS, EVENT_TYPE_LABELS, REGION_LABELS } from '@/lib/schema/enums';
-import { checkbox, cx, field, segmented } from '@/lib/ui/styles';
+import { badge, checkbox, cx, field, segmented } from '@/lib/ui/styles';
 
 export interface FilterOptions {
   disciplines: { id: string; name: string }[];
@@ -17,6 +17,8 @@ export interface FilterOptions {
 interface Props {
   filters: EventFilters;
   options: FilterOptions;
+  /** Saved events that are still listed. */
+  savedCount: number;
   onChange: (patch: Partial<EventFilters>) => void;
 }
 
@@ -61,13 +63,32 @@ function CheckboxGroup<T extends string>({
   );
 }
 
-export default function FilterPanel({ filters, options, onChange }: Props) {
+export default function FilterPanel({ filters, options, savedCount, onChange }: Props) {
   const statusName = useId();
   const disciplineId = useId();
   const status = segmented();
+  const shownStatus = effectiveStatus(filters);
 
   return (
     <div className="flex flex-col gap-7">
+      <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-stone-200 bg-white px-3 py-2.5 text-sm font-medium text-stone-800 transition-colors duration-150 hover:border-stone-300 has-checked:border-clay-300 has-checked:bg-clay-50 has-checked:text-clay-900 dark:border-stone-800 dark:bg-stone-900 dark:text-stone-200 dark:hover:border-stone-700 dark:has-checked:border-clay-800 dark:has-checked:bg-clay-950/60 dark:has-checked:text-clay-100">
+        <input
+          type="checkbox"
+          className={checkbox}
+          checked={filters.saved}
+          onChange={(e) => onChange({ saved: e.target.checked })}
+        />
+        <Bookmark aria-hidden="true" className="size-4 shrink-0" />
+        <span className="flex-1">Saved only</span>
+        <span
+          aria-hidden="true"
+          className={cx(badge(filters.saved ? 'accent' : 'neutral'), 'tabular-nums')}
+        >
+          {savedCount}
+        </span>
+        <span className="sr-only">{` (${savedCount} ${savedCount === 1 ? 'event' : 'events'})`}</span>
+      </label>
+
       <fieldset>
         <legend className={legendClass}>Show</legend>
         <div className={status.group}>
@@ -78,7 +99,7 @@ export default function FilterPanel({ filters, options, onChange }: Props) {
                 name={statusName}
                 value={value}
                 className={status.input}
-                checked={filters.status === value}
+                checked={shownStatus === value}
                 onChange={() => onChange({ status: value })}
               />
               {STATUS_FILTER_LABELS[value]}
