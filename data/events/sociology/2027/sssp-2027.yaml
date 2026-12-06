@@ -1,0 +1,31 @@
+id: sssp-2027
+title: 77th SSSP Annual Meeting
+shortName: SSSP 2027
+organizer: Society for the Study of Social Problems
+discipline: sociology
+subfields: [social-problems, inequality]
+eventType: conference
+format: in-person
+location:
+  city: Chicago
+  country: United States
+  region: north-america
+dates:
+  start: 2027-08-05
+  end: 2027-08-08
+cfp:
+  abstractDeadline: 2027-01-31
+  notification: 2027-04-15
+  timezone: America/New_York
+  url: https://www.sssp1.org/index.cfm/m/1092/fuseaction/ssspsession2.publicView
+websiteUrl: https://www.sssp1.org/index.cfm/pageid/2706/2027_Annual_Meeting/
+summary: >-
+  Fully in-person meeting at the Palmer House Hilton. Extended abstracts (required) and full
+  papers (optional) are submitted directly to sessions organized by SSSP divisions. Accepted
+  authors send their papers to presiders and discussants by June 30, 2027.
+tags: [annual-meeting, social-justice]
+provenance:
+  status: verified
+  source: manual
+  sourceUrl: https://www.sssp1.org/index.cfm/pageid/2463
+  lastVerifiedAt: 2026-12-06

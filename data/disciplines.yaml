@@ -1,0 +1,55 @@
+# Discipline and subfield taxonomy. Event files reference these ids in
+# `discipline` and `subfields`, and must live under data/events/<discipline-id>/.
+disciplines:
+  - id: sociology
+    name: Sociology
+    description: Conferences, workshops, and calls for papers across sociology and adjacent social sciences.
+    subfields:
+      - id: general
+        name: General Sociology
+      - id: social-theory
+        name: Social Theory
+      - id: methods
+        name: Research Methods
+      - id: computational
+        name: Digital & Computational Sociology
+      - id: urban
+        name: Urban & Community Sociology
+      - id: rural
+        name: Rural & Agrarian Sociology
+      - id: gender-sexuality
+        name: Gender & Sexuality
+      - id: race-ethnicity
+        name: Race & Ethnicity
+      - id: migration
+        name: Migration & Mobility
+      - id: political
+        name: Political Sociology
+      - id: economic
+        name: Economic Sociology
+      - id: work-labor
+        name: Work, Labor & Organizations
+      - id: inequality
+        name: Stratification & Inequality
+      - id: education
+        name: Sociology of Education
+      - id: health
+        name: Medical Sociology & Health
+      - id: environment
+        name: Environmental Sociology
+      - id: culture
+        name: Sociology of Culture
+      - id: religion
+        name: Sociology of Religion
+      - id: family
+        name: Family, Childhood & Life Course
+      - id: science-technology
+        name: Science, Knowledge & Technology
+      - id: crime-law
+        name: Crime, Law & Deviance
+      - id: social-movements
+        name: Social Movements & Collective Action
+      - id: social-problems
+        name: Social Problems & Social Justice
+      - id: global-development
+        name: Global, Development & Postcolonial Sociology

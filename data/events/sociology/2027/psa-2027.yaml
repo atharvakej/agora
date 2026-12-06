@@ -1,0 +1,29 @@
+id: psa-2027
+title: 98th Annual PSA Conference
+shortName: PSA 2027
+organizer: Pacific Sociological Association
+discipline: sociology
+subfields: [general]
+eventType: conference
+format: in-person
+location:
+  city: Oakland
+  country: United States
+  region: north-america
+dates:
+  start: 2027-03-18
+  end: 2027-03-21
+cfp:
+  abstractDeadline: 2026-10-23
+  url: https://www.pacificsoc.org/PSA2027Submissions
+websiteUrl: https://www.pacificsoc.org/PSA2027
+summary: >-
+  Theme: "Sociology In A Time Of Monsters." Held at the Oakland Marriott City Center. The main
+  call for graduate, faculty, applied, panel, and book salon submissions closed October 23, 2026;
+  the extended undergraduate deadline closed December 1, 2026.
+tags: [annual-meeting, regional-association]
+provenance:
+  status: verified
+  source: manual
+  sourceUrl: https://www.pacificsoc.org/PSA2027Submissions
+  lastVerifiedAt: 2026-12-06

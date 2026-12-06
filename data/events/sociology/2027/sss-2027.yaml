@@ -1,0 +1,30 @@
+id: sss-2027
+title: Southern Sociological Society 2027 Annual Meeting
+shortName: SSS 2027
+organizer: Southern Sociological Society
+discipline: sociology
+subfields: [general]
+eventType: conference
+format: in-person
+location:
+  city: New Orleans
+  country: United States
+  region: north-america
+dates:
+  start: 2027-04-14
+  end: 2027-04-17
+cfp:
+  abstractDeadline: 2026-10-02
+  url: https://www.southernsociologicalsociety.org/wp-content/uploads/2026/09/SSS-Call-for-Papers-2027-1.pdf
+websiteUrl: https://www.southernsociologicalsociety.org/meeting/
+summary: >-
+  Theme: "Interdisciplinary Sociology: The Bridge to Engagement." Held at the New Orleans
+  Marriott Warehouse Arts District Hotel. Submissions (papers, posters, sessions, flash talks,
+  roundtables, and special sessions) closed October 2, 2026; pre-registration is encouraged by
+  March 1, 2027.
+tags: [annual-meeting, regional-association]
+provenance:
+  status: verified
+  source: manual
+  sourceUrl: https://www.southernsociologicalsociety.org/meeting/
+  lastVerifiedAt: 2026-12-06
