@@ -17,3 +17,4 @@ export {
 } from './entries';
 export { googleCalendarUrl } from './google';
 export { toCalendarSource, type CalendarSourceEvent } from './source';
+export { subscriptionLinks, type SubscriptionLinks } from './subscribe';

@@ -1,0 +1,164 @@
+---
+import { CalendarPlus, Check, Copy, ExternalLink } from 'lucide-react';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getDataset } from '@/lib/data/load';
+import { subscriptionLinks } from '@/lib/ics';
+import { absoluteUrl, withBase } from '@/lib/paths';
+import { button, card, cx, kicker, link } from '@/lib/ui/styles';
+
+const { disciplines } = await getDataset();
+const feeds = [
+  {
+    id: 'all',
+    name: 'All events',
+    description: 'Conference dates and call-for-papers deadlines across every discipline.',
+    path: 'calendar.ics',
+  },
+  ...disciplines.map((discipline) => ({
+    id: discipline.id,
+    name: discipline.name,
+    description: `${discipline.name} conferences and deadlines only.`,
+    path: `calendar/${discipline.id}.ics`,
+  })),
+].map((feed) => ({ ...feed, links: subscriptionLinks(absoluteUrl(feed.path, Astro.site)) }));
+
+const sectionHeading = 'font-serif text-xl font-semibold text-stone-950 dark:text-white';
+const notes = [
+  'Feeds list upcoming conference dates, submission deadlines, and decision dates, and update when the site is rebuilt each day. Listings that have not been reviewed yet are marked [Unverified].',
+  'Each calendar app decides how often it checks a feed for changes. Apple Calendar lets you choose the interval in the subscription settings.',
+  'Google Calendar refreshes subscriptions every 12 to 24 hours and ignores the reminders in the feed, so new deadlines can take a day to appear and you may want to add your own alerts.',
+  'The Google Calendar app on phones cannot add a feed by URL. Use the Google Calendar link on a computer; the subscription then syncs to your phone.',
+  'Other apps show the reminders built into each deadline, 7 days and 1 day before it closes.',
+];
+---
+
+<BaseLayout
+  title="Subscribe to calendar feeds"
+  description="Add Agora's conference dates and call-for-papers deadlines to Apple Calendar, Outlook, or Google Calendar."
+>
+  <div class="max-w-3xl">
+    <p class={kicker}>Calendar</p>
+    <h1 class="mt-2 font-serif text-3xl leading-tight font-semibold tracking-tight text-balance text-stone-950 sm:text-4xl dark:text-white">
+      Subscribe to calendar feeds
+    </h1>
+    <p class="mt-4 max-w-2xl text-lg leading-relaxed text-pretty text-stone-600 dark:text-stone-400">
+      Add Agora's deadlines and conference dates to your calendar app. A subscription keeps itself
+      up to date as events are added or changed, and there is no account to create.
+    </p>
+
+    <div class="mt-10 flex flex-col gap-4">
+      {feeds.map((feed) => (
+        <section aria-labelledby={`feed-${feed.id}`} class={cx(card(), 'p-5 sm:p-6')}>
+          <h2 id={`feed-${feed.id}`} class={sectionHeading}>
+            {feed.name}
+          </h2>
+          <p class="mt-1 text-sm text-stone-600 dark:text-stone-400">{feed.description}</p>
+
+          <p class={cx(kicker, 'mt-5')}>Feed URL</p>
+          <div class="mt-2 flex flex-col gap-2 sm:flex-row sm:items-start">
+            <code class="min-w-0 flex-1 rounded-lg border border-stone-300 bg-stone-50 px-3 py-2 font-mono text-sm break-all text-stone-900 select-all dark:border-stone-700 dark:bg-stone-950 dark:text-stone-100">
+              {feed.links.https}
+            </code>
+            <button
+              type="button"
+              hidden
+              data-copy={feed.links.https}
+              class={cx(button({ variant: 'secondary', size: 'md' }), 'min-w-26 self-start')}
+            >
+              <Copy aria-hidden="true" className="size-4" data-copy-icon />
+              <Check aria-hidden="true" className="hidden size-4" data-copied-icon />
+              <span data-copy-label>Copy</span>
+              <span class="sr-only"> the {feed.name} feed URL</span>
+            </button>
+          </div>
+
+          <ul class="mt-4 flex flex-wrap gap-2">
+            <li>
+              <a href={feed.links.webcal} class={button({ variant: 'secondary', size: 'sm' })}>
+                <CalendarPlus aria-hidden="true" className="size-4" />
+                <span>
+                  <span class="sr-only">Subscribe to {feed.name} in </span>Apple Calendar or Outlook
+                </span>
+              </a>
+            </li>
+            <li>
+              <a
+                href={feed.links.google}
+                rel="noopener"
+                class={button({ variant: 'secondary', size: 'sm' })}
+              >
+                <CalendarPlus aria-hidden="true" className="size-4" />
+                <span>
+                  <span class="sr-only">Subscribe to {feed.name} in </span>Google Calendar
+                </span>
+                <ExternalLink aria-hidden="true" className="size-3.5" />
+              </a>
+            </li>
+          </ul>
+        </section>
+      ))}
+    </div>
+
+    <section aria-labelledby="good-to-know" class="mt-12">
+      <h2 id="good-to-know" class={sectionHeading}>
+        Good to know
+      </h2>
+      <ul class="mt-4 flex list-disc flex-col gap-2.5 pl-5 text-stone-700 marker:text-stone-400 dark:text-stone-300 dark:marker:text-stone-600">
+        {notes.map((note) => (
+          <li class="pl-1 text-pretty">{note}</li>
+        ))}
+      </ul>
+      <p class="mt-6 text-stone-700 dark:text-stone-300">
+        Prefer a one-off copy? Every event page has a Download .ics option, and your{' '}
+        <a href={withBase('?saved=1')} class={link}>
+          saved events
+        </a>{' '}
+        can be downloaded as one file.
+      </p>
+    </section>
+  </div>
+
+  <p data-copy-status role="status" class="sr-only"></p>
+</BaseLayout>
+
+<script>
+  const status = document.querySelector<HTMLElement>('[data-copy-status]');
+  const announce = (message: string) => {
+    if (!status) return;
+    status.textContent = status.textContent === message ? `${message}\u00a0` : message;
+  };
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-copy]')) {
+    const label = button.querySelector('[data-copy-label]');
+    const copyIcon = button.querySelector('[data-copy-icon]');
+    const copiedIcon = button.querySelector('[data-copied-icon]');
+    const url = button.dataset.copy ?? '';
+    let timer: number | undefined;
+    const showCopied = (copied: boolean) => {
+      if (label) label.textContent = copied ? 'Copied' : 'Copy';
+      copyIcon?.classList.toggle('hidden', copied);
+      copiedIcon?.classList.toggle('hidden', !copied);
+    };
+
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(url);
+        showCopied(true);
+        announce('Feed URL copied');
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => showCopied(false), 2000);
+      } catch {
+        const code = button.parentElement?.querySelector('code');
+        const selection = window.getSelection();
+        if (code && selection) {
+          const range = document.createRange();
+          range.selectNodeContents(code);
+          selection.removeAllRanges();
+          selection.addRange(range);
+        }
+        announce('The feed URL is selected. Press Control C, or Command C on a Mac, to copy it.');
+      }
+    });
+  }
+</script>
