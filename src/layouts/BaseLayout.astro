@@ -1,0 +1,73 @@
+---
+import '@/styles/global.css';
+import { withBase } from '@/lib/paths';
+import { SITE, submitConferenceUrl } from '@/lib/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = SITE.description } = Astro.props;
+const pageTitle = title ? `${title} | ${SITE.name}` : `${SITE.name}: ${SITE.tagline}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={withBase('favicon.svg')} />
+    <link rel="icon" href={withBase('favicon.ico')} />
+    <link rel="sitemap" href={withBase('sitemap-index.xml')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <slot name="head" />
+  </head>
+  <body class="flex min-h-screen flex-col">
+    <header class="border-b border-stone-200 bg-white">
+      <nav class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4">
+        <a href={withBase('')} class="flex items-baseline gap-2 no-underline">
+          <span class="font-serif text-2xl font-semibold tracking-tight">{SITE.name}</span>
+          <span class="hidden text-sm text-stone-500 sm:inline">{SITE.tagline}</span>
+        </a>
+        <div class="flex items-center gap-4 text-sm">
+          <a href={withBase('')} class="hover:underline">
+            Browse
+          </a>
+          <a href={withBase('submit/')} class="hover:underline">
+            Submit
+          </a>
+          <a href={SITE.repoUrl} class="hover:underline" rel="noopener">
+            GitHub
+          </a>
+        </div>
+      </nav>
+    </header>
+
+    <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+      <slot />
+    </main>
+
+    <footer class="border-t border-stone-200 bg-white">
+      <div class="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-sm text-stone-500 sm:flex-row sm:justify-between">
+        <p>Dates change. Always confirm deadlines on the organizer's official website.</p>
+        <p class="flex gap-4">
+          <a href={submitConferenceUrl()} class="hover:underline" rel="noopener">
+            Suggest a conference
+          </a>
+          <a href={withBase('events.json')} class="hover:underline">
+            Data (JSON)
+          </a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
