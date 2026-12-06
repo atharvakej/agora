@@ -1,4 +1,10 @@
-import { applyFilters, type EventFilters, type FilterableEvent, type StatusFilter } from './facets';
+import {
+  applyFilters,
+  effectiveStatus,
+  type EventFilters,
+  type FilterableEvent,
+  type StatusFilter,
+} from './facets';
 
 export interface Selection {
   filters: EventFilters;
@@ -12,6 +18,14 @@ export interface Selection {
   keep?: ReadonlySet<string>;
   /** Replaces the effective status, for views with their own status rules. */
   status?: StatusFilter;
+}
+
+/**
+ * The status the calendar view filters by: month navigation decides which dates are visible, so
+ * Upcoming, Past, and All show everything, while CFP open still limits it to open calls.
+ */
+export function calendarStatus(filters: Pick<EventFilters, 'status' | 'saved'>): StatusFilter {
+  return effectiveStatus(filters) === 'cfp-open' ? 'cfp-open' : 'all';
 }
 
 /** The events a view shows, unsorted: a shared list, the saved list, or the filtered dataset. */

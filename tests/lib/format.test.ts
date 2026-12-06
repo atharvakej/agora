@@ -5,6 +5,8 @@ import {
   formatInstant,
   formatIsoDate,
   formatMonthDay,
+  formatMonthYear,
+  formatWeekday,
 } from '@/lib/time/format';
 import { describeTimeZone, isValidTimeZone } from '@/lib/time/zones';
 
@@ -24,6 +26,13 @@ describe('date formatting', () => {
     expect(formatMonthDay('2027-12-01')).toBe('Dec 1');
     expect(dateTileParts('2027-01-02')).toEqual({ month: 'Jan', day: '2', year: '2027' });
     expect(dateTileParts('2026-12-31')).toEqual({ month: 'Dec', day: '31', year: '2026' });
+  });
+
+  it('formats months and weekdays for the calendar', () => {
+    expect(formatMonthYear('2027-02-01')).toBe('February 2027');
+    expect(formatMonthYear('2026-12-31')).toBe('December 2026');
+    expect(formatWeekday('2027-02-25')).toBe('Thu');
+    expect(formatWeekday('2027-02-28', 'long')).toBe('Sunday');
   });
 
   it('formats instants in a given zone', () => {
