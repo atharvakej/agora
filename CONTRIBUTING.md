@@ -2,6 +2,9 @@
 
 Thanks for helping keep Agora accurate and complete. There are three ways to contribute.
 
+By contributing, you agree that code contributions are licensed under the [MIT License](LICENSE)
+and data contributions under [CC BY-SA 4.0](data/LICENSE.md).
+
 ## 1. Suggest an event or a correction (no code)
 
 - [Submit a conference](https://github.com/atharvakej/agora/issues/new?template=submit-conference.yml)

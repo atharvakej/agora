@@ -1,7 +1,7 @@
 ---
 import '@/styles/global.css';
 import { withBase } from '@/lib/paths';
-import { SITE, submitConferenceUrl } from '@/lib/site';
+import { LICENSES, SITE, submitConferenceUrl } from '@/lib/site';
 
 interface Props {
   title?: string;
@@ -58,7 +58,20 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 
     <footer class="border-t border-stone-200 bg-white">
       <div class="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-sm text-stone-500 sm:flex-row sm:justify-between">
-        <p>Dates change. Always confirm deadlines on the organizer's official website.</p>
+        <div class="flex flex-col gap-1">
+          <p>Dates change. Always confirm deadlines on the organizer's official website.</p>
+          <p>
+            Code:{' '}
+            <a href={LICENSES.code.url} class="underline" rel="noopener">
+              {LICENSES.code.name}
+            </a>
+            . Data:{' '}
+            <a href={LICENSES.data.url} class="underline" rel="license noopener">
+              {LICENSES.data.name}
+            </a>
+            .
+          </p>
+        </div>
         <p class="flex gap-4">
           <a href={submitConferenceUrl()} class="hover:underline" rel="noopener">
             Suggest a conference

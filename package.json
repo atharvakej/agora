@@ -46,5 +46,6 @@
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   },
-  "description": "Track academic conferences, calls for papers, and research events"
+  "description": "Track academic conferences, calls for papers, and research events",
+  "license": "MIT"
 }
