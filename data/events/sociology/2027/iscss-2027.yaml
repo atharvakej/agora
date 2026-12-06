@@ -1,0 +1,31 @@
+# Auto-discovered from WikiCFP on 2026-12-06.
+# Review every field against the official website before merging.
+id: iscss-2027
+title: XIII International Scientific Conference on Social Sciences — ISCSS 2027
+shortName: ISCSS 2027
+organizer: sgemsocial.org
+discipline: sociology
+subfields: []
+eventType: conference
+format: in-person
+location:
+  city: Albena Resort & Spa
+  country: Bulgaria
+  region: europe
+dates:
+  start: 2027-08-25
+  end: 2027-08-30
+cfp:
+  paperDeadline: 2027-08-03
+  timezone: AoE
+  url: http://www.wikicfp.com/cfp/servlet/event.showcfp?eventid=203720
+websiteUrl: https://www.sgemsocial.org/
+tags:
+  - social-sciences
+  - economics
+  - education
+provenance:
+  status: auto-discovered
+  source: wikicfp
+  sourceUrl: http://www.wikicfp.com/cfp/servlet/event.showcfp?eventid=203720
+  lastVerifiedAt: 2026-12-06

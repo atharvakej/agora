@@ -1,0 +1,30 @@
+# Auto-discovered from WikiCFP on 2026-12-06.
+# Review every field against the official website before merging.
+id: cudes-2026
+title: 16th International Congress on Current Debates in Social Sciences
+shortName: CUDES 2026
+organizer: currentdebates.org
+discipline: sociology
+subfields: []
+eventType: conference
+format: online
+location:
+  region: global
+dates:
+  start: 2026-12-25
+  end: 2026-12-26
+cfp:
+  paperDeadline: 2026-12-20
+  notification: 2026-12-23
+  timezone: AoE
+  url: http://www.wikicfp.com/cfp/servlet/event.showcfp?eventid=204084
+websiteUrl: https://currentdebates.org/
+tags:
+  - social-sciences
+  - political-economy
+  - economics
+provenance:
+  status: auto-discovered
+  source: wikicfp
+  sourceUrl: http://www.wikicfp.com/cfp/servlet/event.showcfp?eventid=204084
+  lastVerifiedAt: 2026-12-06
