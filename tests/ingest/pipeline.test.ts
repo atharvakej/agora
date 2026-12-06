@@ -3,6 +3,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { readDataset } from '@/lib/data/load';
 import type { AgoraEventInput } from '@/lib/schema';
+import { hnetAdapter } from '../../scripts/ingest/adapters/hnet';
 import { isStopError, type FetchText } from '../../scripts/ingest/http';
 import { renderReport, runIngest } from '../../scripts/ingest/pipeline';
 import type { NormalizeResult, SourceAdapter } from '../../scripts/ingest/types';
@@ -195,5 +196,13 @@ describe('runIngest', () => {
       'stopped early with partial results: request budget of 3 exhausted after 3',
       'stopped early with partial results: request budget of 3 exhausted after 3',
     ]);
+  });
+
+  it('records a source failure when a listing page has drifted markup', async () => {
+    const report = await run([hnetAdapter], true, async () => '<html><body>Gone</body></html>');
+    expect(report.failures).toEqual([
+      { source: 'hnet', error: expect.stringMatching(/no \.views-row posts; the markup/) },
+    ]);
+    expect(report.added).toEqual([]);
   });
 });
