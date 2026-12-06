@@ -73,7 +73,8 @@ The same check runs in CI, along with the tests and the build.
 
 ## 3. Review auto-discovered events
 
-The ingestion workflow opens a pull request labeled `auto-discovered` every few days. For each
+The daily ingestion workflow opens a pull request labeled `auto-discovered` when it finds new
+events (and waits while one is still open). For each
 new file:
 
 1. Open the official website and confirm the dates, deadlines, location, and format.

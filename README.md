@@ -17,7 +17,8 @@ built to add other disciplines without changing the app.
   download it as a calendar file. Every event also has an `.ics` file and Google Calendar links,
   and [calendar feeds](https://atharvakej.github.io/agora/subscribe/) keep deadlines in sync.
 - Publishes the whole dataset as [`events.json`](https://atharvakej.github.io/agora/events.json).
-- Discovers new calls for papers on a schedule and proposes them as pull requests for review.
+- Discovers new calls for papers daily (from WikiCFP and H-Net) and proposes them as pull
+  requests for review.
 
 ## How it works
 
