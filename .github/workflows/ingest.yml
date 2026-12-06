@@ -1,8 +1,9 @@
 name: Ingest CFPs
 
 on:
+  # Daily, because H-Net rate-limits listing pagination and the WikiCFP feed holds only 20 items.
   schedule:
-    - cron: '17 3 */2 * *'
+    - cron: '17 3 * * *'
   workflow_dispatch:
     inputs:
       limit:
