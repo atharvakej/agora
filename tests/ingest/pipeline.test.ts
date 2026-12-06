@@ -3,6 +3,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { readDataset } from '@/lib/data/load';
 import type { AgoraEventInput } from '@/lib/schema';
+import { isStopError, type FetchText } from '../../scripts/ingest/http';
 import { renderReport, runIngest } from '../../scripts/ingest/pipeline';
 import type { NormalizeResult, SourceAdapter } from '../../scripts/ingest/types';
 import { createTempDataDir, makeEvent, type TempDataDir } from '../helpers/data-dir';
@@ -13,8 +14,11 @@ function fakeAdapter(events: AgoraEventInput[], id = 'fake'): SourceAdapter<Agor
   return {
     id,
     name: 'Fake Source',
-    fetchRaw: async (ctx) =>
-      events.filter((e) => !ctx.isKnownSource(e.provenance.sourceUrl ?? '')).slice(0, ctx.maxItems),
+    fetchRaw: async (ctx) => ({
+      items: events
+        .filter((e) => !ctx.isKnownSource(e.provenance.sourceUrl ?? ''))
+        .slice(0, ctx.maxItems),
+    }),
     normalize: (event): NormalizeResult => ({
       ok: true,
       candidate: { event, sourceUrl: event.provenance.sourceUrl ?? '', notes: ['check me'] },
@@ -48,13 +52,19 @@ describe('runIngest', () => {
     await data.cleanup();
   });
 
-  const run = (adapters: SourceAdapter[], dryRun = false) =>
+  const run = (
+    adapters: SourceAdapter[],
+    dryRun = false,
+    fetchText: FetchText = async () => '',
+    maxRequests?: number,
+  ) =>
     runIngest({
       dataDir: data.dir,
       adapters,
-      fetchText: async () => '',
+      fetchText,
       today: TODAY,
       maxItems: 10,
+      maxRequests,
       dryRun,
     });
 
@@ -131,5 +141,59 @@ describe('runIngest', () => {
     expect(body).toContain('`found-10-2027`');
     expect(body).toContain('| Feb 1, 2027 |');
     expect(body).toContain('check me');
+    expect(body).not.toContain('### Source warnings');
+  });
+
+  it('keeps partial results and records a warning when a source stops early', async () => {
+    const partial: SourceAdapter<AgoraEventInput> = {
+      ...fakeAdapter([]),
+      id: 'partial',
+      fetchRaw: async () => ({
+        items: [discovered(11)],
+        stopped: 'GET x was rate limited (HTTP 429)',
+      }),
+    };
+    const other = discovered(12, { title: 'Unrelated Colloquium on Rural Change' });
+    const report = await run([partial, fakeAdapter([other])], true);
+    expect(report.added.map((a) => a.event.id)).toEqual(['found-11-2027', 'found-12-2027']);
+    expect(report.failures).toEqual([]);
+    expect(report.warnings).toEqual([
+      {
+        source: 'partial',
+        message: 'stopped early with partial results: GET x was rate limited (HTTP 429)',
+      },
+    ]);
+    const body = renderReport(report);
+    expect(body).toContain('### Source warnings');
+    expect(body).toContain('- **partial**: stopped early with partial results');
+  });
+
+  it('gives each source its own request budget', async () => {
+    const greedy = (id: string): SourceAdapter<AgoraEventInput> => ({
+      ...fakeAdapter([]),
+      id,
+      fetchRaw: async (ctx) => {
+        expect(ctx.maxRequests).toBe(3);
+        let requests = 0;
+        try {
+          for (;;) {
+            await ctx.fetchText(`https://${id}.example/${requests}`);
+            requests++;
+          }
+        } catch (error) {
+          if (!isStopError(error)) throw error;
+          return { items: [], stopped: `${error.message} after ${requests}` };
+        }
+      },
+    });
+    const spending: FetchText = async (_url, options) => {
+      options?.budget?.spend();
+      return '';
+    };
+    const report = await run([greedy('one'), greedy('two')], true, spending, 3);
+    expect(report.warnings.map((w) => w.message)).toEqual([
+      'stopped early with partial results: request budget of 3 exhausted after 3',
+      'stopped early with partial results: request budget of 3 exhausted after 3',
+    ]);
   });
 });

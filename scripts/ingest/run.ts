@@ -55,11 +55,14 @@ const report = await runIngest({
 
 console.log(
   `\n${report.dryRun ? '[dry run] ' : ''}${report.added.length} new, ` +
-    `${report.skipped.length} skipped, ${report.failures.length} source failure(s).`,
+    `${report.skipped.length} skipped, ${report.warnings.length} warning(s), ` +
+    `${report.failures.length} source failure(s).`,
 );
 for (const { file, notes } of report.added) {
   console.log(`  + ${file}${notes.length ? `\n      ${notes.join('\n      ')}` : ''}`);
 }
+for (const { sourceUrl, reason } of report.skipped) console.log(`  - ${sourceUrl}: ${reason}`);
+for (const { source, message } of report.warnings) console.log(`  ! ${source}: ${message}`);
 
 if (values.report) await writeFile(values.report, renderReport(report));
 

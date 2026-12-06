@@ -5,7 +5,7 @@ import { EventSchema, type AgoraEvent } from '@/lib/schema';
 import { listDeadlines } from '@/lib/time/deadline';
 import { formatDateRange, formatIsoDate } from '@/lib/time/format';
 import { createDedupeIndex } from './dedupe';
-import type { FetchText } from './http';
+import { DEFAULT_MAX_REQUESTS, RequestBudget, type FetchText } from './http';
 import { readIgnoredUrls } from './ignore';
 import type { IngestContext, SourceAdapter } from './types';
 import { eventFilePath, writeEventFile } from './write';
@@ -13,9 +13,12 @@ import { eventFilePath, writeEventFile } from './write';
 export interface IngestOptions {
   dataDir: string;
   adapters: SourceAdapter[];
+  /** Shared by every source; each source gets its own request budget on top of it. */
   fetchText: FetchText;
   today: string;
   maxItems: number;
+  /** Per-source request budget (default 40). */
+  maxRequests?: number;
   dryRun: boolean;
   log?: (message: string) => void;
 }
@@ -33,6 +36,8 @@ export interface IngestReport {
   sourcesRun: string[];
   added: AddedEvent[];
   skipped: { source: string; sourceUrl: string; reason: string }[];
+  /** Sources that stopped early but still contributed partial results. */
+  warnings: { source: string; message: string }[];
   failures: { source: string; error: string }[];
 }
 
@@ -44,7 +49,16 @@ function uniqueId(id: string, used: Set<string>): string {
 }
 
 export async function runIngest(options: IngestOptions): Promise<IngestReport> {
-  const { dataDir, adapters, fetchText, today, maxItems, dryRun, log = () => {} } = options;
+  const {
+    dataDir,
+    adapters,
+    fetchText,
+    today,
+    maxItems,
+    maxRequests = DEFAULT_MAX_REQUESTS,
+    dryRun,
+    log = () => {},
+  } = options;
   const { dataset, issues } = await readDataset(dataDir);
   if (issues.length > 0) throw new DataValidationError(issues);
 
@@ -57,24 +71,33 @@ export async function runIngest(options: IngestOptions): Promise<IngestReport> {
     sourcesRun: [],
     added: [],
     skipped: [],
+    warnings: [],
     failures: [],
-  };
-  const ctx: IngestContext = {
-    today,
-    maxItems,
-    fetchText,
-    isKnownSource: (url) => index.isKnownSource(url),
-    log,
   };
 
   for (const adapter of adapters) {
     report.sourcesRun.push(adapter.id);
     const skip = (sourceUrl: string, reason: string) =>
       report.skipped.push({ source: adapter.id, sourceUrl, reason });
+    const budget = new RequestBudget(maxRequests);
+    const ctx: IngestContext = {
+      today,
+      maxItems,
+      maxRequests,
+      fetchText: (url) => fetchText(url, { budget }),
+      isKnownSource: (url) => index.isKnownSource(url),
+      log,
+    };
 
     let raws: unknown[];
     try {
-      raws = await adapter.fetchRaw(ctx);
+      const result = await adapter.fetchRaw(ctx);
+      raws = result.items;
+      if (result.stopped) {
+        const message = `stopped early with partial results: ${result.stopped}`;
+        report.warnings.push({ source: adapter.id, message });
+        log(`${adapter.id}: ${message}`);
+      }
     } catch (error) {
       report.failures.push({ source: adapter.id, error: (error as Error).message });
       log(`${adapter.id}: failed: ${(error as Error).message}`);
@@ -128,7 +151,10 @@ export async function runIngest(options: IngestOptions): Promise<IngestReport> {
         notes: candidate.notes,
       });
     }
-    log(`${adapter.id}: ${raws.length} fetched, ${report.added.length} new so far`);
+    log(
+      `${adapter.id}: ${raws.length} fetched with ${budget.used} request(s), ` +
+        `${report.added.length} new so far`,
+    );
   }
 
   return report;
@@ -187,6 +213,15 @@ export function renderReport(report: IngestReport): string {
       ...report.skipped.map((s) => `- ${s.sourceUrl}: ${cell(s.reason)}`),
       '',
       '</details>',
+      '',
+    );
+  }
+
+  if (report.warnings.length > 0) {
+    lines.push(
+      '### Source warnings',
+      '',
+      ...report.warnings.map((w) => `- **${w.source}**: ${cell(w.message)}`),
       '',
     );
   }
