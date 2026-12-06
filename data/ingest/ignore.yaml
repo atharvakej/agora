@@ -1,0 +1,7 @@
+# Listings the scheduled ingestion must never propose again (for example predatory or
+# out-of-scope conferences). Match either the source listing URL or the official website.
+#
+# ignore:
+#   - url: http://www.wikicfp.com/cfp/servlet/event.showcfp?eventid=123456
+#     reason: Predatory organizer
+ignore: []

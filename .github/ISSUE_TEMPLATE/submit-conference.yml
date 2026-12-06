@@ -1,0 +1,88 @@
+name: Submit a conference
+description: Suggest a conference, workshop, or call for papers for Agora.
+title: '[Submission] '
+labels: [submission]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping keep Agora complete. Please link the official page so a maintainer can
+        verify the details before the listing goes live.
+  - type: input
+    id: event-name
+    attributes:
+      label: Event name
+      placeholder: 122nd ASA Annual Meeting
+    validations:
+      required: true
+  - type: input
+    id: website
+    attributes:
+      label: Official website
+      placeholder: https://
+    validations:
+      required: true
+  - type: input
+    id: cfp-url
+    attributes:
+      label: Call for papers link
+      description: Leave blank if it is the same as the official website.
+  - type: input
+    id: organizer
+    attributes:
+      label: Organizer
+      placeholder: American Sociological Association
+    validations:
+      required: true
+  - type: dropdown
+    id: discipline
+    attributes:
+      label: Discipline
+      options:
+        - Sociology
+        - Other (say which in the notes)
+    validations:
+      required: true
+  - type: input
+    id: dates
+    attributes:
+      label: Event dates
+      placeholder: Aug 6-10, 2027
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: City and country
+      description: Write "Online" for virtual events.
+      placeholder: Chicago, United States
+    validations:
+      required: true
+  - type: dropdown
+    id: format
+    attributes:
+      label: Format
+      options:
+        - In person
+        - Hybrid
+        - Online
+    validations:
+      required: true
+  - type: input
+    id: deadlines
+    attributes:
+      label: Submission deadlines
+      description: Abstract and full-paper deadlines, with the time zone if the organizer states one.
+      placeholder: 'Abstracts: Jan 31, 2027 (11:59 PM ET)'
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Theme, subfields, eligibility, fees, or anything else worth knowing.
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirmation
+      options:
+        - label: I checked these details on the official website.
+          required: true

@@ -1,0 +1,31 @@
+id: csa-2027
+title: 60th CSA-SCS Annual Conference
+shortName: CSA 2027
+organizer: Canadian Sociological Association
+discipline: sociology
+subfields: [general]
+eventType: conference
+format: hybrid
+location:
+  city: Vancouver
+  country: Canada
+  region: north-america
+dates:
+  start: 2027-05-25
+  end: 2027-06-03
+cfp:
+  abstractDeadline: 2027-01-22
+  notification: 2027-02-15
+  timezone: America/Vancouver
+  url: https://event.fourwaves.com/2027-csa-scs-annual-conference/pages/bc17716a-f446-425d-84dd-d14cb9e64b06
+websiteUrl: https://event.fourwaves.com/2027-csa-scs-annual-conference
+summary: >-
+  Theme: "From Insights to Impacts: Bridging Scholarship and Society." Hosted with the University
+  of British Columbia's Department of Sociology, with virtual sessions May 25-28 and in-person
+  sessions May 31 to June 3, 2027. The call for abstracts opens December 7, 2026.
+tags: [annual-meeting, national-association]
+provenance:
+  status: verified
+  source: manual
+  sourceUrl: https://www.csa-scs.ca/news/conference-news
+  lastVerifiedAt: 2026-12-06

@@ -1,0 +1,30 @@
+id: asa-2027
+title: 122nd ASA Annual Meeting
+shortName: ASA 2027
+organizer: American Sociological Association
+discipline: sociology
+subfields: [general]
+eventType: conference
+format: in-person
+location:
+  city: Chicago
+  country: United States
+  region: north-america
+dates:
+  start: 2027-08-06
+  end: 2027-08-10
+cfp:
+  paperDeadline: 2027-02-25
+  timezone: America/New_York
+  url: https://www.asanet.org/annual-meeting/call-for-submissions-and-proposals/call-for-papers-extended-abstracts/
+websiteUrl: https://www.asanet.org/annual-meeting/2027-annual-meeting-overview/
+summary: >-
+  Theme: "Realizing the Promise of Sociology in Turbulent Times." Submissions of full papers
+  (15-35 pages) or extended abstracts (3-5 pages) are accepted through the ASA portal, alongside
+  proposals for courses, preconferences, symposia, and workshops. Decisions go out in early April.
+tags: [annual-meeting, national-association]
+provenance:
+  status: verified
+  source: manual
+  sourceUrl: https://www.asanet.org/annual-meeting/call-for-submissions-and-proposals/
+  lastVerifiedAt: 2026-12-06

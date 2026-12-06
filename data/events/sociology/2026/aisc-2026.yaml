@@ -1,0 +1,29 @@
+id: aisc-2026
+title: 51st All India Sociological Conference
+shortName: AISC 2026
+organizer: Indian Sociological Society
+discipline: sociology
+subfields: [general]
+eventType: conference
+format: in-person
+location:
+  city: Bhubaneswar
+  country: India
+  region: asia
+dates:
+  start: 2026-12-27
+  end: 2026-12-29
+cfp:
+  abstractDeadline: 2026-10-31
+  url: https://event.kiit.ac.in/aisc2026/call-for-papers/
+websiteUrl: https://event.kiit.ac.in/aisc2026/
+summary: >-
+  Theme: "Culture, Region and Pedagogy: Exploring the Future of Indian Sociology." Hosted by
+  KIIT Deemed to be University, with papers in English and Hindi presented through the Indian
+  Sociological Society's Research Committees. ISS and RC membership is required to present.
+tags: [annual-meeting, national-association]
+provenance:
+  status: verified
+  source: manual
+  sourceUrl: https://insoso.org/event/51st-aisc-2026/
+  lastVerifiedAt: 2026-12-06

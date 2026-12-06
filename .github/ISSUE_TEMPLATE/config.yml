@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Browse listings
+    url: https://atharvakej.github.io/agora/
+    about: Check whether the event is already listed before submitting it.

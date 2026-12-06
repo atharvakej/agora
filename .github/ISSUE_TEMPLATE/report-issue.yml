@@ -1,0 +1,40 @@
+name: Report a correction
+description: Report a wrong date, a broken link, or another problem with a listing.
+title: '[Correction] '
+labels: [correction]
+body:
+  - type: input
+    id: event-id
+    attributes:
+      label: Event
+      description: The event id or page URL. Filled in for you when you use "Report a correction" on an event page.
+      placeholder: asa-2027
+    validations:
+      required: true
+  - type: dropdown
+    id: problem
+    attributes:
+      label: What is wrong?
+      options:
+        - Wrong date or deadline
+        - Broken or wrong link
+        - Wrong location or format
+        - Event cancelled or postponed
+        - Duplicate listing
+        - Not a legitimate academic event
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: What should the listing say instead?
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: A link that shows the correct information, ideally the organizer's own page.
+      placeholder: https://

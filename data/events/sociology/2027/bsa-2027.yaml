@@ -1,0 +1,30 @@
+id: bsa-2027
+title: 'BSA Annual Conference 2027: Freedom and Hope in the Current Global Context'
+shortName: BSA 2027
+organizer: British Sociological Association
+discipline: sociology
+subfields: [general]
+eventType: conference
+format: in-person
+location:
+  city: Manchester
+  country: United Kingdom
+  region: europe
+dates:
+  start: 2027-03-31
+  end: 2027-04-02
+cfp:
+  abstractDeadline: 2026-09-11
+  notification: 2026-11-09
+  url: https://www.britsoc.co.uk/media/27238/ac2027_submission_guidelines.pdf
+websiteUrl: https://www.britsoc.co.uk/events/key-bsa-events/bsa-annual-conference-2027-freedom-and-hope-in-the-current-global-context/
+summary: >-
+  Three-day conference at the University of Manchester (University Place). Abstracts for oral,
+  poster, roundtable, and special event formats closed September 11, 2026. Registration closes
+  February 8, 2027.
+tags: [annual-meeting, national-association]
+provenance:
+  status: verified
+  source: manual
+  sourceUrl: https://www.britsoc.co.uk/events/key-bsa-events/bsa-annual-conference-2027-freedom-and-hope-in-the-current-global-context/programme/
+  lastVerifiedAt: 2026-12-06
