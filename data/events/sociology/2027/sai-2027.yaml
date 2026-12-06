@@ -1,0 +1,31 @@
+id: sai-2027
+title: "SAI Annual Conference 2027: Sociology, Technology, and the Future of 'the Republic'"
+shortName: SAI 2027
+organizer: Sociological Association of Ireland
+discipline: sociology
+subfields: [general, science-technology]
+eventType: conference
+format: in-person
+location:
+  city: Waterford
+  country: Ireland
+  region: europe
+dates:
+  start: 2027-05-06
+  end: 2027-05-07
+cfp:
+  abstractDeadline: 2026-12-06
+  url: https://easychair.org/cfp/SAI2027
+websiteUrl: https://easychair.org/cfp/SAI2027
+summary: >-
+  Held at the Waterford campus of South East Technological University, the meeting asks how
+  technological change is reshaping democracy, collective life, and shared futures, and is open to
+  work from any sociological tradition or method. Abstracts or panel proposals (up to 250 words)
+  and a bio of up to 100 words were sent by email, and work must not be under review elsewhere.
+  Postgraduate and early-career researchers are particularly encouraged.
+tags: [annual-meeting, national-association]
+provenance:
+  status: verified
+  source: manual
+  sourceUrl: https://easychair.org/cfp/SAI2027
+  lastVerifiedAt: 2026-12-07

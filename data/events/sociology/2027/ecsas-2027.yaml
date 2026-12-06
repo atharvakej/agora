@@ -1,0 +1,33 @@
+id: ecsas-2027
+title: 29th European Conference on South Asian Studies
+shortName: ECSAS 2027
+organizer: European Association for South Asian Studies and Adam Mickiewicz University
+discipline: sociology
+subfields: [global-development, culture, religion]
+eventType: conference
+format: in-person
+location:
+  city: Poznań
+  country: Poland
+  region: europe
+dates:
+  start: 2027-07-28
+  end: 2027-07-31
+cfp:
+  abstractDeadline: 2027-01-15
+  notification: 2027-02-01
+  timezone: Europe/Warsaw
+  url: https://www.ecsas2027.com/call-for-papers/
+websiteUrl: https://www.ecsas2027.com/
+summary: >-
+  Main European meeting for South Asia scholars across the humanities and social sciences, held
+  at Collegium Novum, Adam Mickiewicz University. Paper proposals go to one of the accepted
+  panels, in English, with an abstract of at most 1,500 characters including spaces, and must be
+  work not presented before. Up to three proposals are allowed but each person presents only one
+  paper. Student fees start at EUR 140 (EASAS members, early rate).
+tags: [area-studies, south-asia]
+provenance:
+  status: verified
+  source: manual
+  sourceUrl: https://www.ecsas2027.com/call-for-papers/
+  lastVerifiedAt: 2026-12-07

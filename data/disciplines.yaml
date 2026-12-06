@@ -53,3 +53,5 @@ disciplines:
         name: Social Problems & Social Justice
       - id: global-development
         name: Global, Development & Postcolonial Sociology
+      - id: social-policy
+        name: Social Policy & Welfare

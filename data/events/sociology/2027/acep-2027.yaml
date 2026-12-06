@@ -1,0 +1,33 @@
+id: acep-2027
+title: Annual Conference on Economics and Public Policy 2027
+shortName: ACEP 2027
+organizer: Jindal School of Government and Public Policy, O.P. Jindal Global University
+discipline: sociology
+subfields: [social-policy, economic, political]
+eventType: conference
+format: in-person
+location:
+  city: Sonipat
+  country: India
+  region: asia
+dates:
+  start: 2027-01-28
+  end: 2027-01-29
+cfp:
+  abstractDeadline: 2026-12-10
+  paperDeadline: 2027-01-05
+  notification: 2026-12-20
+  url: https://jgu.edu.in/jsgp/conferences/acep-2027/
+websiteUrl: https://jgu.edu.in/jsgp/conferences/acep-2027/
+summary: >-
+  Interdisciplinary meeting where economists, sociologists, political scientists, and other social
+  scientists present policy-relevant research on topics from trade and AI to welfare, climate, and
+  democracy. Submit an extended abstract of 750-1,000 words with three keywords and a presenter
+  bio; accepted presenters send a draft paper for discussant review. Presentations are in person
+  only, and current PhD students pay no registration fee (employed presenters pay INR 1,500).
+tags: [interdisciplinary, public-policy]
+provenance:
+  status: verified
+  source: manual
+  sourceUrl: https://jgu.edu.in/jsgp/conferences/acep-2027/
+  lastVerifiedAt: 2026-12-07

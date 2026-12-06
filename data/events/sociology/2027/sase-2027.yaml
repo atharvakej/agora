@@ -1,0 +1,31 @@
+id: sase-2027
+title: 39th Annual SASE Conference
+shortName: SASE 2027
+organizer: Society for the Advancement of Socio-Economics
+discipline: sociology
+subfields: [economic, work-labor, political]
+eventType: conference
+format: hybrid
+location:
+  city: Glasgow
+  country: United Kingdom
+  region: europe
+dates:
+  start: 2027-06-16
+  end: 2027-07-03
+cfp:
+  abstractDeadline: 2026-12-16
+  url: https://sase.org/conference-submission-guidelines/
+websiteUrl: https://sase.org/events/2027-glasgow/
+summary: >-
+  Theme: "Rebuilding Foundations and Hope: Creative Reconstruction in a Moment of Disruption." The
+  main meeting runs on site at the University of Strathclyde from 30 June to 3 July 2027, with a
+  smaller virtual programme on 16-18 June that you opt into when submitting. Individual papers need
+  an abstract of about 1,000 words sent to one research network; the separate mini-conference call
+  closed on 1 November 2026.
+tags: [annual-meeting, international-conference]
+provenance:
+  status: verified
+  source: manual
+  sourceUrl: https://sase.org/events/2027-glasgow/
+  lastVerifiedAt: 2026-12-07

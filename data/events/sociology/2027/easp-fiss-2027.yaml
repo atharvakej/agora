@@ -1,0 +1,33 @@
+id: easp-fiss-2027
+title: 23rd EASP and 33rd FISS Joint International Conference
+shortName: EASP x FISS 2027
+organizer: East Asian Social Policy research network (EASP) and Foundation for International Studies on Social Security (FISS)
+discipline: sociology
+subfields: [social-policy, science-technology, environment]
+eventType: conference
+format: in-person
+location:
+  city: Taipei
+  country: Taiwan
+  region: asia
+dates:
+  start: 2027-06-30
+  end: 2027-07-02
+cfp:
+  abstractDeadline: 2027-02-28
+  notification: 2027-03-15
+  url: https://easpfiss2027.org/cfp
+websiteUrl: https://easpfiss2027.org/
+summary: >-
+  Theme: "Digital Futures & Ecological Challenges," on rethinking welfare for AI, climate
+  transition, and population ageing, with streams from platform work to care and East Asian welfare.
+  Submit a 250-300 word paper abstract, a panel of three or four papers, or a poster. PhD students
+  and early-career researchers are especially encouraged and can enter EASP best paper awards with
+  a full paper by 1 June 2027. Held at National Taiwan University right after the Transforming Care
+  Conference, with a discount for attending both.
+tags: [international-conference, east-asia]
+provenance:
+  status: verified
+  source: manual
+  sourceUrl: https://easpfiss2027.org/cfp
+  lastVerifiedAt: 2026-12-07
