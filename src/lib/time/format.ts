@@ -6,6 +6,15 @@ const monthDayFormat = new Intl.DateTimeFormat('en-US', {
   day: 'numeric',
   timeZone: 'UTC',
 });
+const monthYearFormat = new Intl.DateTimeFormat('en-US', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+const weekdayFormats = {
+  short: new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'UTC' }),
+  long: new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: 'UTC' }),
+};
 
 function toUtcDate(isoDate: string): Date {
   return new Date(`${isoDate}T00:00:00Z`);
@@ -19,6 +28,16 @@ export function formatIsoDate(isoDate: string): string {
 /** "Jan 22". */
 export function formatMonthDay(isoDate: string): string {
   return monthDayFormat.format(toUtcDate(isoDate));
+}
+
+/** "February 2027". */
+export function formatMonthYear(isoDate: string): string {
+  return monthYearFormat.format(toUtcDate(isoDate));
+}
+
+/** "Thu" or "Thursday". */
+export function formatWeekday(isoDate: string, style: 'short' | 'long' = 'short'): string {
+  return weekdayFormats[style].format(toUtcDate(isoDate));
 }
 
 /** The pieces of a calendar date tile: `{ month: 'Jan', day: '22', year: '2027' }`. */

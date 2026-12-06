@@ -4,12 +4,14 @@ import type { EventSummary } from '@/lib/data/summary';
 import { countPanelFilters, listActiveFilters } from '@/lib/filter/active';
 import { DEFAULT_FILTERS, normalizeFilters, type EventFilters } from '@/lib/filter/facets';
 import {
+  clearFilters as withoutFilters,
   DEFAULT_STATE,
   searchParamsToState,
   stateToSearchParams,
   type ExplorerState,
+  type ExplorerView,
 } from '@/lib/filter/query';
-import { selectEvents } from '@/lib/filter/select';
+import { calendarStatus, selectEvents } from '@/lib/filter/select';
 import { sortEvents } from '@/lib/filter/sort';
 import { EVENT_FORMATS, EVENT_TYPES, REGIONS } from '@/lib/schema/enums';
 import { createSearch } from '@/lib/search';
@@ -18,6 +20,7 @@ import { getEventTiming } from '@/lib/time/deadline';
 import { button, cx, link } from '@/lib/ui/styles';
 import { MAX_SAVED } from '@/lib/watchlist/store';
 import ActiveFilters from './ActiveFilters';
+import EventCalendar from './calendar/EventCalendar';
 import EventCard, { type TimedEvent } from './EventCard';
 import ExplorerToolbar from './ExplorerToolbar';
 import FilterDrawer from './FilterDrawer';
@@ -29,6 +32,7 @@ import SharedListBanner from './SharedListBanner';
 import { useAnnouncer } from './useAnnouncer';
 import { useNow } from './useNow';
 import { useWatchlist } from './useWatchlist';
+import ViewSwitch from './ViewSwitch';
 
 export interface EventExplorerProps {
   events: EventSummary[];
@@ -110,6 +114,8 @@ export default function EventExplorer({
   const shared = state.ids;
   const savedView = shared === null && state.filters.saved;
   const keep = savedView && removed?.state === state ? removed.ids : NO_IDS;
+  // Only true after the URL is read on the client, so the server HTML is always the list.
+  const calendarView = state.view === 'calendar';
 
   const byId = useMemo(() => new Map(events.map((event) => [event.id, event])), [events]);
   const savedEvents = useMemo(
@@ -128,20 +134,17 @@ export default function EventExplorer({
     () => events.map((event) => ({ ...event, timing: getEventTiming(event, now) })),
     [events, now],
   );
-  const visible = useMemo(
-    () =>
-      sortEvents(
-        selectEvents(timed, {
-          filters: state.filters,
-          ids: shared,
-          searchHits: hits,
-          savedIds,
-          keep,
-        }),
-        state.sort,
-      ),
-    [timed, state, shared, hits, savedIds, keep],
-  );
+  const visible = useMemo(() => {
+    const selected = selectEvents(timed, {
+      filters: state.filters,
+      ids: shared,
+      searchHits: hits,
+      savedIds,
+      keep,
+      status: calendarView ? calendarStatus(state.filters) : undefined,
+    });
+    return calendarView ? selected : sortEvents(selected, state.sort);
+  }, [timed, state, shared, hits, savedIds, keep, calendarView]);
   const options = useMemo(
     () => deriveOptions(events, disciplines, state.filters.discipline),
     [events, disciplines, state.filters.discipline],
@@ -167,7 +170,9 @@ export default function EventExplorer({
 
   const updateFilters = (patch: Partial<EventFilters>) =>
     setState((prev) => ({ ...prev, filters: normalizeFilters({ ...prev.filters, ...patch }) }));
-  const clearFilters = () => setState((prev) => ({ ...prev, filters: DEFAULT_FILTERS }));
+  const clearFilters = () => setState(withoutFilters);
+  const setView = (view: ExplorerView) => setState((prev) => ({ ...prev, view }));
+  const setMonth = (month: string | null) => setState((prev) => ({ ...prev, month }));
 
   const toggleSave = (event: EventSummary) => {
     const { added, capped } = store.toggle(event.id);
@@ -209,7 +214,7 @@ export default function EventExplorer({
   };
 
   const exitShared = () => {
-    setState((prev) => ({ ...DEFAULT_STATE, sort: prev.sort }));
+    setState((prev) => ({ ...DEFAULT_STATE, sort: prev.sort, view: prev.view, month: prev.month }));
     searchRef.current?.focus();
   };
 
@@ -227,6 +232,7 @@ export default function EventExplorer({
       filters={state.filters}
       options={options}
       savedCount={savedEvents.length}
+      calendarView={calendarView}
       onChange={updateFilters}
     />
   );
@@ -321,6 +327,7 @@ export default function EventExplorer({
       <section aria-labelledby={resultsHeadingId} className="min-w-0">
         <h2 id={resultsHeadingId} className="sr-only">
           {shared ? 'Shared list' : savedView ? 'Saved events' : 'Events'}
+          {calendarView && ' calendar'}
         </h2>
         <p role="status" className="sr-only">
           {announcement}
@@ -341,8 +348,11 @@ export default function EventExplorer({
           />
           <ExplorerToolbar
             count={visible.length}
+            filtered={calendarView}
             sort={state.sort}
             onSortChange={(sort) => setState((prev) => ({ ...prev, sort }))}
+            showSort={!calendarView}
+            end={<ViewSwitch view={state.view} onChange={setView} mounted={urlLoaded} />}
             filtersTrigger={
               shared ? null : (
                 <FilterDrawer
@@ -382,7 +392,16 @@ export default function EventExplorer({
           )}
         </div>
 
-        {visible.length > 0 ? (
+        {visible.length > 0 && calendarView ? (
+          <EventCalendar
+            events={visible}
+            now={now}
+            month={state.month}
+            onMonthChange={setMonth}
+            announce={announce}
+            filtered={activeFilters.length > 0}
+          />
+        ) : visible.length > 0 ? (
           <ol ref={listRef} className="mt-6 flex flex-col gap-4">
             {visible.map((event) => {
               const saved = savedIds.has(event.id);

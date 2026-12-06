@@ -7,13 +7,14 @@ import {
   type EventFilters,
 } from '@/lib/filter/facets';
 import {
+  clearFilters,
   DEFAULT_STATE,
   MAX_SHARED_IDS,
   searchParamsToState,
   stateToSearchParams,
   type ExplorerState,
 } from '@/lib/filter/query';
-import { selectEvents } from '@/lib/filter/select';
+import { calendarStatus, selectEvents } from '@/lib/filter/select';
 import { sortEvents } from '@/lib/filter/sort';
 import type { EventFormat, Region } from '@/lib/schema/enums';
 import { getEventTiming } from '@/lib/time/deadline';
@@ -119,7 +120,7 @@ describe('URL state', () => {
   });
 
   it('round-trips a full state', () => {
-    const state = {
+    const state: ExplorerState = {
       filters: filters({
         query: 'urban futures',
         status: 'cfp-open' as const,
@@ -131,9 +132,12 @@ describe('URL state', () => {
       }),
       sort: 'start-date' as const,
       ids: null,
+      view: 'calendar',
+      month: '2027-05',
     };
     const params = stateToSearchParams(state);
     expect(params.get('status')).toBe('cfp-open');
+    expect(params.get('month')).toBe('2027-05');
     expect(searchParamsToState(new URLSearchParams(params.toString()))).toEqual(state);
   });
 
@@ -197,6 +201,51 @@ describe('URL state', () => {
     expect(serialize(parse('saved=1&status=all'))).toBe('saved=1');
     expect(serialize(parse('status=upcoming'))).toBe('');
     expect(serialize(parse('status=all'))).toBe('status=all');
+  });
+
+  it('round-trips the calendar view and month', () => {
+    const calendar: ExplorerState = { ...DEFAULT_STATE, view: 'calendar', month: '2027-05' };
+    expect(serialize(calendar)).toBe('view=calendar&month=2027-05');
+    expect(parse('view=calendar&month=2027-05')).toEqual(calendar);
+    expect(parse('month=2027-05&view=calendar')).toEqual(calendar);
+
+    const currentMonth: ExplorerState = { ...DEFAULT_STATE, view: 'calendar' };
+    expect(serialize(currentMonth)).toBe('view=calendar');
+    expect(parse('view=calendar')).toEqual(currentMonth);
+
+    const filtered = parse('status=cfp-open&q=asa&view=calendar&month=2027-02');
+    expect(serialize(filtered)).toBe('q=asa&status=cfp-open&view=calendar&month=2027-02');
+  });
+
+  it('writes the month only in calendar view', () => {
+    expect(serialize({ ...DEFAULT_STATE, view: 'list', month: '2027-05' })).toBe('');
+    expect(parse('month=2027-05')).toEqual(DEFAULT_STATE);
+    expect(parse('view=list&month=2027-05')).toEqual(DEFAULT_STATE);
+    expect(serialize(parse('view=list'))).toBe('');
+  });
+
+  it('drops unknown views and falls back to the current month for invalid months', () => {
+    expect(parse('view=timeline').view).toBe('list');
+    for (const month of ['2027-13', '2027-00', '1999-12', '2101-01', '2027-5', 'May', '']) {
+      const state = parse(`view=calendar&month=${month}`);
+      expect(state.view).toBe('calendar');
+      expect(state.month).toBeNull();
+      expect(serialize(state)).toBe('view=calendar');
+    }
+    expect(parse('view=calendar&month=2000-01').month).toBe('2000-01');
+    expect(parse('view=calendar&month=2100-12').month).toBe('2100-12');
+  });
+
+  it('clears filters without touching the view, month, sort, or shared list', () => {
+    const state = parse(
+      'q=asa&status=past&format=hybrid&saved=1&sort=recent&view=calendar&month=2027-03',
+    );
+    const cleared = clearFilters(state);
+    expect(cleared.filters).toEqual(DEFAULT_FILTERS);
+    expect(cleared).toMatchObject({ view: 'calendar', month: '2027-03', sort: 'recent' });
+    expect(serialize(cleared)).toBe('sort=recent&view=calendar&month=2027-03');
+    const shared = parse('ids=asa-2027&q=asa&view=calendar');
+    expect(clearFilters(shared)).toMatchObject({ ids: ['asa-2027'], view: 'calendar' });
   });
 
   it('does not leave status=all behind when Saved is turned off', () => {
@@ -266,5 +315,27 @@ describe('selectEvents', () => {
       'open-late',
       'open-soon',
     ]);
+  });
+
+  it('keeps only CFP open as the calendar status', () => {
+    expect(calendarStatus(DEFAULT_FILTERS)).toBe('all');
+    expect(calendarStatus(filters({ status: 'past' }))).toBe('all');
+    expect(calendarStatus(filters({ status: 'upcoming' }))).toBe('all');
+    expect(calendarStatus(filters({ saved: true }))).toBe('all');
+    expect(calendarStatus(filters({ status: 'cfp-open' }))).toBe('cfp-open');
+    expect(calendarStatus(filters({ saved: true, status: 'cfp-open' }))).toBe('cfp-open');
+
+    const calendar = (current: EventFilters) =>
+      select({ filters: current, status: calendarStatus(current) });
+    expect(calendar(DEFAULT_FILTERS)).toHaveLength(events.length);
+    expect(calendar(filters({ status: 'cfp-open' }))).toEqual(['open-late', 'open-soon']);
+    expect(calendar(filters({ status: 'past', formats: ['online'] }))).toEqual(['no-cfp']);
+  });
+
+  it('ignores status for a shared list in calendar view too', () => {
+    const current = filters({ status: 'cfp-open' });
+    expect(
+      select({ ids: ['past', 'closed'], filters: current, status: calendarStatus(current) }),
+    ).toEqual(['closed', 'past']);
   });
 });
