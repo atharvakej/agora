@@ -1,4 +1,5 @@
 import { normalizeUrl } from '@/lib/url';
+import { stripCfpPhrases } from './normalize';
 
 export interface IndexableEvent {
   id: string;
@@ -29,9 +30,12 @@ const NOISE_WORDS = new Set([
   'world',
 ]);
 
-/** Distinctive lowercase words of a title, ignoring years, ordinals, and boilerplate. */
+/**
+ * Distinctive lowercase words of a title, ignoring years, ordinals, boilerplate, and leading or
+ * trailing CFP phrases such as "Call for Papers:".
+ */
 export function titleTokens(title: string): Set<string> {
-  const words = title
+  const words = stripCfpPhrases(title)
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
