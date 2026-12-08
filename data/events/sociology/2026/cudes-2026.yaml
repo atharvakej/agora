@@ -1,11 +1,9 @@
-# Auto-discovered from WikiCFP on 2026-12-06.
-# Review every field against the official website before merging.
 id: cudes-2026
 title: 16th International Congress on Current Debates in Social Sciences
 shortName: CUDES 2026
-organizer: currentdebates.org
+organizer: Istanbul Kultur University
 discipline: sociology
-subfields: []
+subfields: [general]
 eventType: conference
 format: online
 location:
@@ -15,16 +13,17 @@ dates:
   end: 2026-12-26
 cfp:
   paperDeadline: 2026-12-20
-  notification: 2026-12-23
-  timezone: AoE
-  url: http://www.wikicfp.com/cfp/servlet/event.showcfp?eventid=204084
+  timezone: Europe/Istanbul
+  url: https://currentdebates.org/call-for-papers/
 websiteUrl: https://currentdebates.org/
-tags:
-  - social-sciences
-  - political-economy
-  - economics
+summary: >-
+  A fully online, multidisciplinary social sciences congress hosted by Istanbul Kultur University
+  with partner universities in Georgia and Bulgaria. Abstracts or full papers are accepted in
+  English or Turkish, decisions are sent within days of submission, and accepted work is
+  published in open-access proceedings.
+tags: [social-sciences, political-economy, economics]
 provenance:
-  status: auto-discovered
+  status: verified
   source: wikicfp
   sourceUrl: http://www.wikicfp.com/cfp/servlet/event.showcfp?eventid=204084
-  lastVerifiedAt: 2026-12-06
+  lastVerifiedAt: 2026-12-08

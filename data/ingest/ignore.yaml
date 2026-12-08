@@ -4,4 +4,8 @@
 # ignore:
 #   - url: http://www.wikicfp.com/cfp/servlet/event.showcfp?eventid=123456
 #     reason: Predatory organizer
-ignore: []
+ignore:
+  - url: http://www.wikicfp.com/cfp/servlet/event.showcfp?eventid=203720
+    reason: ISCSS 2027 (SGEM), a commercial multi-topic conference series flagged as low quality in source research
+  - url: https://www.sgemsocial.org/
+    reason: SGEM social sciences conferences; same organizer as above
