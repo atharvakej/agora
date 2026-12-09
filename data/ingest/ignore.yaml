@@ -9,3 +9,5 @@ ignore:
     reason: ISCSS 2027 (SGEM), a commercial multi-topic conference series flagged as low quality in source research
   - url: https://www.sgemsocial.org/
     reason: SGEM social sciences conferences; same organizer as above
+  - url: https://networks.h-net.org/node/20171810
+    reason: Call for articles for a CSSAAME journal special section, not an event
