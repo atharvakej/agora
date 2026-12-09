@@ -1,27 +1,30 @@
-# Auto-discovered from WikiCFP on 2026-12-08.
-# Review every field against the official website before merging.
 id: 6th-sociology-days-2027
 title: 6th Sociology Days and Student Research Symposium
-shortName: 6th Sociology Days 2027
-organizer: sosyolojigunleri.com
+shortName: Sociology Days 2027
+organizer: Ibn Haldun University, Department of Sociology
 discipline: sociology
-subfields: []
+subfields: [general]
 eventType: symposium
 format: in-person
 location:
-  city: İstanbul
-  region: global
+  city: Istanbul
+  country: Türkiye
+  region: middle-east
 dates:
   start: 2027-05-07
   end: 2027-05-09
 cfp:
-  paperDeadline: 2027-01-31
-  timezone: AoE
-  url: http://www.wikicfp.com/cfp/servlet/event.showcfp?eventid=204730
+  abstractDeadline: 2027-01-15
+  notification: 2027-02-01
+  url: https://soc.ihu.edu.tr/en/sociology-days-and-student-research-symposium
 websiteUrl: https://sosyolojigunleri.com/en/2027-symposium/
-tags: []
+summary: >-
+  Theme: "Rethinking Ethics: Conflict, Knowledge and the Conditions of Coexistence." A symposium
+  for undergraduate and graduate students, held at Ibn Haldun University's Başakşehir campus.
+  Draft papers are due April 6 and presentations April 27, 2027.
+tags: [student-symposium]
 provenance:
-  status: auto-discovered
+  status: verified
   source: wikicfp
-  sourceUrl: http://www.wikicfp.com/cfp/servlet/event.showcfp?eventid=204730
-  lastVerifiedAt: 2026-12-08
+  sourceUrl: https://soc.ihu.edu.tr/en/sociology-days-and-student-research-symposium
+  lastVerifiedAt: 2026-12-09
