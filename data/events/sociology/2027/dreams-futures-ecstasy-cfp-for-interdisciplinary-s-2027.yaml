@@ -1,26 +1,34 @@
-# Auto-discovered from H-Net H-Announce on 2026-12-09.
-# Review every field against the official website before merging.
 id: dreams-futures-ecstasy-cfp-for-interdisciplinary-s-2027
-title: DREAMS/FUTURES/ECSTASY - CfP for interdisciplinary student conference
-organizer: Unknown organizer
+title: DREAMS/FUTURES/ECSTASY — STUKON Interdisciplinary Student Conference
+shortName: STUKON Leipzig 2027
+organizer: Interdisciplinary Student Collective, Leipzig University
 discipline: sociology
-subfields: []
+subfields: [culture, general]
 eventType: conference
 format: in-person
 location:
+  city: Leipzig
   country: Germany
   region: europe
 dates:
   start: 2027-04-16
   end: 2027-04-17
+cfp:
+  abstractDeadline: 2027-02-01
 websiteUrl: https://networks.h-net.org/node/20171913
+summary: >-
+  Interdisciplinary student conference for BA/MA students and pre-docs, hosted at Leipzig
+  University (Universität Albertina / Geisteswissenschaftliches Zentrum). Contributions in German
+  or English explore dreams, futures, utopias/dystopias, ecologies, urban/rural planning, ecstasy,
+  and identity. Submit a ~300-word abstract and bio note (max 150 words) by February 1, 2027.
 tags:
   - anthropology
   - humanities
   - literature
   - philosophy
+  - student-conference
 provenance:
-  status: auto-discovered
+  status: verified
   source: hnet
   sourceUrl: https://networks.h-net.org/node/20171913
-  lastVerifiedAt: 2026-12-09
+  lastVerifiedAt: 2026-12-21
