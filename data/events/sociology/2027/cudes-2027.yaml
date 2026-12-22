@@ -1,0 +1,32 @@
+# Auto-discovered from WikiCFP on 2026-12-22.
+# Review every field against the official website before merging.
+id: cudes-2027
+title: 17th International Congress on Current Debates in Social Sciences
+shortName: CUDES 2027
+organizer: cudes.uk
+discipline: sociology
+subfields: []
+eventType: conference
+format: in-person
+location:
+  city: Istanbul
+  country: Turkey (Istanbul Kultur Univer
+  region: global
+dates:
+  start: 2027-09-08
+  end: 2027-09-09
+cfp:
+  paperDeadline: 2027-09-01
+  notification: 2027-09-03
+  timezone: AoE
+  url: http://www.wikicfp.com/cfp/servlet/event.showcfp?eventid=204760
+websiteUrl: https://cudes.uk
+tags:
+  - social-sciences
+  - economics
+  - political-economy
+provenance:
+  status: auto-discovered
+  source: wikicfp
+  sourceUrl: http://www.wikicfp.com/cfp/servlet/event.showcfp?eventid=204760
+  lastVerifiedAt: 2026-12-22
