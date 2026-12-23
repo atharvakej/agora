@@ -33,9 +33,7 @@ describe('text helpers', () => {
       'global-african-studies',
     );
     expect(slugify('exactly ten', 11)).toBe('exactly-ten');
-    expect(slugify('Supercalifragilisticexpialidocious Conference', 10)).toBe(
-      'supercalif',
-    );
+    expect(slugify('Supercalifragilisticexpialidocious Conference', 10)).toBe('supercalif');
   });
 });
 
