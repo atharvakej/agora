@@ -29,6 +29,11 @@ describe('text helpers', () => {
   it('slugifies with accents removed and a length cap', () => {
     expect(slugify('Galați Sociology Days 2027!')).toBe('galati-sociology-days-2027');
     expect(slugify('a'.repeat(80), 10)).toBe('aaaaaaaaaa');
+    expect(slugify('Global African Studies Association Annual Conference', 30)).toBe(
+      'global-african-studies',
+    );
+    expect(slugify('exactly ten', 11)).toBe('exactly-ten');
+    expect(slugify('Supercalifragilisticexpialidocious Conference', 10)).toBe('supercalif');
   });
 });
 

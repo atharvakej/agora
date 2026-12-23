@@ -35,7 +35,11 @@ export function slugify(text: string, maxLength = 60): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
-  return slug.slice(0, maxLength).replace(/-+$/, '');
+  if (slug.length <= maxLength) return slug;
+
+  const cut = slug.slice(0, maxLength);
+  const wordBoundary = cut.lastIndexOf('-');
+  return (wordBoundary > 0 ? cut.slice(0, wordBoundary) : cut).replace(/-+$/, '');
 }
 
 const MONTHS: Record<string, number> = {
