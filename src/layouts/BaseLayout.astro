@@ -4,7 +4,7 @@ import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal
 import serifLatin from '@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2?url';
 import GitHubMark from '@/components/icons/GitHubMark';
 import LogoMark from '@/components/icons/LogoMark';
-import { withBase } from '@/lib/paths';
+import { absoluteUrl, withBase } from '@/lib/paths';
 import { LICENSES, SITE, reportIssueUrl, submitConferenceUrl } from '@/lib/site';
 import { badge, button, container, cx, focusRing, subtleLink } from '@/lib/ui/styles';
 
@@ -16,6 +16,8 @@ interface Props {
 const { title, description = SITE.description } = Astro.props;
 const pageTitle = title ? `${title} | ${SITE.name}` : `${SITE.name}: ${SITE.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = absoluteUrl('og-image.png', Astro.site);
+const ogImageAlt = `${SITE.name}: ${SITE.tagline}`;
 
 const trimSlash = (path: string) => path.replace(/\/+$/, '');
 const currentPath = trimSlash(Astro.url.pathname);
@@ -55,6 +57,14 @@ const footerLink = cx(
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
     <slot name="head" />
   </head>
   <body class="flex min-h-screen flex-col">
