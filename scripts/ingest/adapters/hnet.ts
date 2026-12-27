@@ -3,7 +3,7 @@ import type { AgoraEventInput } from '@/lib/schema';
 import type { EventFormat, EventType, Region } from '@/lib/schema/enums';
 import { DAY_MS, utcDateString } from '@/lib/time/deadline';
 import { AOE } from '@/lib/time/zones';
-import { isUsState, regionForCountry } from '../geo';
+import { countryForCity, isUsState, regionForCountry } from '../geo';
 import { isStopError } from '../http';
 import { eventSlug, findDates, inferEventType, slugify, stripCfpPhrases } from '../normalize';
 import type { IngestContext, NormalizeResult, SourceAdapter } from '../types';
@@ -173,10 +173,12 @@ export function isCandidatePost(post: HNetAnnouncement): boolean {
 }
 
 const NON_CONFERENCE_CALL =
-  /\b(?:special issues?|journals?|edited (?:volumes?|collections?)|book chapters?|chapter proposals?|monographs?)\b/i;
+  /\b(?:special (?:issues?|sections?)|themed sections?|call for articles|journals?|edited (?:volumes?|collections?)|book chapters?|chapter proposals?|monographs?)\b/i;
 
-/** The phrase that marks a title as a publication call rather than an event, if any. */
-export const nonConferenceCall = (title: string) => NON_CONFERENCE_CALL.exec(title)?.[0];
+const EVENT_TITLE_WORD = /\b(?:conference|workshop|symposium|colloquium)\b/i;
+
+/** The phrase that marks text as a publication call rather than an event, if any. */
+export const nonConferenceCall = (text: string) => NON_CONFERENCE_CALL.exec(text)?.[0];
 
 export type RelatedDateReading =
   | { kind: 'event'; dates: DateRange }
@@ -277,6 +279,12 @@ export function readLocation(
   if (state && isUsState(state)) rest.pop();
   if (rest.length === 0 && !regionForCountry(country) && isUsState(country)) {
     country = 'United States';
+  } else if (rest.length === 0 && !regionForCountry(country)) {
+    const inferredCountry = countryForCity(country);
+    if (inferredCountry) {
+      rest.push(country);
+      country = inferredCountry;
+    }
   }
   const region = regionForCountry(country);
   return {
@@ -329,6 +337,10 @@ export function normalizeHNet(raw: HNetRaw, today: string): NormalizeResult {
   const title = stripCfpPhrases(page.title || post.title);
   const type = (page.type ?? post.type ?? '').toLowerCase();
   const body = page.body;
+  if (!EVENT_TITLE_WORD.test(post.title) && !EVENT_TITLE_WORD.test(title)) {
+    const bodyExcluded = nonConferenceCall(body);
+    if (bodyExcluded) return skip(`body mentions a non-conference call ("${bodyExcluded}")`);
+  }
   const notes: string[] = [];
   if (type === CALL_FOR_PAPERS) {
     notes.push('H-Net dates on calls are ambiguous; check the event dates and deadline.');

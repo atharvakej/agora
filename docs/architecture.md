@@ -267,9 +267,9 @@ details.
 
 - If a previous batch is still open, the run is skipped, so reviewer edits on that branch are
   never overwritten.
-- Pull requests opened with `GITHUB_TOKEN` do not trigger other workflows, so the ingest job runs
-  `validate:data` and the tests itself before opening the pull request. Closing and reopening the
-  pull request also starts CI.
+- Pull requests opened with `GITHUB_TOKEN` start `pull_request` workflows that wait for a
+  maintainer to select **Approve workflows to run** (GitHub's June 2026 bot PR policy), so the
+  ingest job still runs `validate:data` and the tests itself before opening the pull request.
 - To reject an event, delete its file from the branch and add its source URL to
   `data/ingest/ignore.yaml` so it is not proposed again.
 
