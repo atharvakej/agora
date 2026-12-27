@@ -1,7 +1,7 @@
 import { XMLParser } from 'fast-xml-parser';
 import type { AgoraEventInput } from '@/lib/schema';
 import type { EventFormat, Region } from '@/lib/schema/enums';
-import { regionForCountry } from '../geo';
+import { countryForCity, regionForCountry } from '../geo';
 import { isStopError } from '../http';
 import {
   decodeEntities,
@@ -137,8 +137,19 @@ export function parseWhere(where: string | undefined): {
     .filter(Boolean);
   const last = parts.at(-1);
   const lastIsCountry = regionForCountry(last) !== undefined;
-  const country = parts.length > 1 || lastIsCountry ? last : undefined;
-  const city = (parts.length > 1 ? parts.slice(0, -1) : lastIsCountry ? [] : parts).join(', ');
+  const inferredCountry = !lastIsCountry ? countryForCity(last) : undefined;
+  const country = lastIsCountry ? last : (inferredCountry ?? (parts.length > 1 ? last : undefined));
+  const city = (
+    parts.length > 1 && lastIsCountry
+      ? parts.slice(0, -1)
+      : lastIsCountry
+        ? []
+        : inferredCountry
+          ? parts
+          : parts.length > 1
+            ? parts.slice(0, -1)
+            : parts
+  ).join(', ');
   const region = regionForCountry(country);
 
   return {

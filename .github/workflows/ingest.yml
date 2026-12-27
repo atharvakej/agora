@@ -56,7 +56,7 @@ jobs:
           LIMIT: ${{ inputs.limit || '25' }}
         run: pnpm ingest --limit "$LIMIT" --report "$RUNNER_TEMP/ingest-report.md"
 
-      # Pull requests opened with GITHUB_TOKEN do not trigger CI, so validate here instead.
+      # PRs opened with GITHUB_TOKEN wait for manual workflow approval, so validate here too.
       - name: Validate data
         if: steps.pending.outputs.open == '0'
         run: pnpm validate:data && pnpm test

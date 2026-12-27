@@ -106,6 +106,24 @@ describe('parseWhere', () => {
     expect(parseWhere('N/A').notes[0]).toMatch(/not listed/);
   });
 
+  it('maps known city-only locations ignoring case and accents', () => {
+    const istanbul = parseWhere('İstanbul');
+    expect(istanbul.location).toEqual({
+      city: 'İstanbul',
+      country: 'Turkey',
+      region: 'middle-east',
+    });
+    expect(istanbul.notes).toEqual([]);
+
+    const london = parseWhere('london');
+    expect(london.location).toEqual({
+      city: 'london',
+      country: 'United Kingdom',
+      region: 'europe',
+    });
+    expect(london.notes).toEqual([]);
+  });
+
   it('flags locations it cannot map', () => {
     const result = parseWhere('Sanya');
     expect(result.location).toEqual({ city: 'Sanya', region: 'global' });

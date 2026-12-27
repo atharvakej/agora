@@ -144,6 +144,9 @@ describe('selection', () => {
       'Call for Book Chapters on Rural Life',
       'Chapter Proposals: Cities in Crisis',
       'New Monograph Series in Social Theory',
+      'Special Section: Care Work',
+      'Themed Sections on Urban Policy',
+      'Call for Articles on Housing',
     ]) {
       expect(nonConferenceCall(title)).toBeDefined();
     }
@@ -318,10 +321,21 @@ describe('readLocation', () => {
     });
   });
 
+  it('maps known city-only locations ignoring case and accents', () => {
+    const result = readLocation(['İstanbul']);
+    expect(result?.location).toEqual({
+      city: 'İstanbul',
+      country: 'Turkey',
+      region: 'middle-east',
+    });
+    expect(result?.notes).toEqual([]);
+  });
+
   it('flags unmapped places and returns nothing without an address', () => {
     const result = readLocation(['Atlantis City', 'Atlantis']);
     expect(result?.location.region).toBe('global');
     expect(result?.notes[0]).toMatch(/Could not map "Atlantis City, Atlantis"/);
+    expect(readLocation(['Sanya'])?.location.region).toBe('global');
     expect(readLocation([])).toBeUndefined();
   });
 });
@@ -515,6 +529,37 @@ describe('normalizeHNet', () => {
     expect(skipped(normalizeHNet(raw('30000106', '<html></html>'), TODAY))).toBe(
       'no announcement found on the H-Net post page',
     );
+  });
+
+  it('skips body-only publication calls when the title has no event word', () => {
+    const syntheticPost: HNetPost = {
+      ...post('30000101'),
+      title: 'Studying Care Work in Urban Regions',
+      type: 'Call for Papers',
+    };
+    const html = `
+      <article class="node--type-announcement">
+        <div class="content-item__header-title">Studying Care Work in Urban Regions</div>
+        <div class="field--name-body">
+          <p>We invite submissions for a special section on care work and labor.</p>
+          <p>Proposals are due February 1, 2027.</p>
+        </div>
+      </article>
+    `;
+    const result = normalizeHNet({ post: syntheticPost, html }, TODAY);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.reason).toBe('body mentions a non-conference call ("special section")');
+    }
+  });
+
+  it('keeps conference posts whose body mentions a journal', () => {
+    const html = fixture('post-30000101.html').replace(
+      '</div>',
+      '<p>Selected papers may be invited to a related journal.</p></div>',
+    );
+    const result = normalizeHNet(raw('30000101', html), TODAY);
+    expect(result.ok).toBe(true);
   });
 });
 
