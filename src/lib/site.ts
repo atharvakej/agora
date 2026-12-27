@@ -3,7 +3,33 @@ export const SITE = {
   tagline: 'Academic conferences and calls for papers, in one place.',
   description:
     'Agora tracks upcoming academic conferences, workshops, and calls for papers, starting with sociology.',
+  origin: 'https://atharvakej.github.io',
+  base: '/agora',
   repoUrl: 'https://github.com/atharvakej/agora',
+} as const;
+
+/** Absolute URL for a site-relative path, usable outside Astro (e.g. Node CLI scripts). */
+export function siteUrl(path = ''): string {
+  const base = SITE.base.replace(/\/+$/, '');
+  const suffix = path.replace(/^\/+/, '');
+  return new URL(`${base}/${suffix}`, SITE.origin).href;
+}
+
+function groupCommandAddress(address: string, command: 'subscribe' | 'unsubscribe'): string {
+  const at = address.indexOf('@');
+  if (at === -1) return address;
+  return `${address.slice(0, at)}+${command}${address.slice(at)}`;
+}
+
+// TODO(#18): replace placeholder once the Google Group is created.
+const DEFAULT_ALERTS_GROUP = 'agora-deadline-alerts@googlegroups.com';
+
+export const ALERTS = {
+  groupAddress: DEFAULT_ALERTS_GROUP,
+  subscribeAddress: (address: string = DEFAULT_ALERTS_GROUP) =>
+    groupCommandAddress(address, 'subscribe'),
+  unsubscribeAddress: (address: string = DEFAULT_ALERTS_GROUP) =>
+    groupCommandAddress(address, 'unsubscribe'),
 } as const;
 
 export const LICENSES = {

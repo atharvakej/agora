@@ -15,6 +15,7 @@
     "test:watch": "vitest",
     "validate:data": "tsx scripts/validate-data.ts",
     "ingest": "tsx scripts/ingest/run.ts",
+    "alerts": "tsx scripts/alerts/build.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
